@@ -60,6 +60,7 @@
   #help{position:absolute;left:12px;bottom:12px;color:var(--muted);font-size:11.5px;background:rgba(18,27,46,.7);padding:5px 8px;border-radius:6px}
   #gapnote{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:#e7b65a;background:rgba(18,27,46,.85);border:1px solid #5a4a2a;border-radius:6px;padding:4px 10px;font-size:12px;pointer-events:none}
   #gapnote:empty{display:none}
+  #starthint{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:var(--muted);background:rgba(18,27,46,.8);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:12.5px;pointer-events:none;transition:opacity .6s}
   #legend h3{cursor:pointer;user-select:none}
   #legend.collapsed #legendItems,#legend.collapsed #stats{display:none}
   #legend.collapsed h3{margin:0}
@@ -87,6 +88,7 @@
   </header>
 
   <div id="stage">
+    <canvas id="sat"></canvas>
     <canvas id="base"></canvas>
     <canvas id="ships"></canvas>
     <canvas id="issc"></canvas>
@@ -101,6 +103,7 @@
     </div>
     <div id="help">Drag to rotate/pan · scroll or +/− to zoom · double-click to zoom there · click a ship for its track · search by name, MMSI, IMO or call sign · Space = play/pause</div>
     <div id="gapnote"></div>
+    <div id="starthint">Press ▶ Play to start</div>
     <div id="tip"></div>
     <div id="info"></div>
     <div id="loading">Loading AIS data…</div>
@@ -125,6 +128,8 @@
     <div class="row" style="margin-top:7px">
       <label>View
         <select id="proj"><option value="globe">Globe</option><option value="map">Flat map</option></select></label>
+      <label title="Map: simple vector map (default). Satellite: NASA Blue Marble true-colour mosaic (cloud-free composite, Dec 2004), loaded only when chosen">Surface
+        <select id="surface"><option value="map" selected>Map</option><option value="sat">Satellite</option></select></label>
       <label title="Ships glide between satellite fixes; after a ship's final fix it stays parked (faded) at its last known position">After final fix
         <select id="persist">
           <option value="0" selected>keep (faded)</option><option value="86400">hide after 1 day</option>
@@ -135,7 +140,7 @@
           <option value="86400">24 h</option></select></label>
       <label><input type="checkbox" id="skip" checked> Skip data gaps when playing</label>
       <label><input type="checkbox" id="heading" checked> Heading ticks when zoomed</label>
-      <label title="Filled dot = at a received position report; hollow ring = position interpolated between two reports"><input type="checkbox" id="hollow" checked> Interpolated = hollow</label>
+      <label title="Filled dot = at a received position report; hollow ring = position interpolated between two reports"><input type="checkbox" id="hollow"> Interpolated = hollow</label>
       <label><input type="checkbox" id="iss" checked> ISS</label>
       <label title="Keep the globe centred under the ISS"><input type="checkbox" id="follow"> Follow ISS</label>
       <span class="sub"><span style="display:inline-block;width:10px;height:10px;background:#2f5f93;vertical-align:-1px"></span> raw signal (CRC-verified) &nbsp;<span style="display:inline-block;width:10px;height:10px;background:#9a7a3a;vertical-align:-1px"></span> original Processed only &nbsp;<span style="display:inline-block;width:10px;height:10px;background:rgba(231,182,90,.3);vertical-align:-1px"></span> no data</span>
@@ -174,10 +179,10 @@ const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map
 const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- state
-const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, iss:true, follow:false, hollow:true,
-  proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
+const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, iss:true, follow:false, hollow:false, started:false,
+  surface:'map', proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
-const stage=el('stage'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
+const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
 let W=0,H=0,DPR=1, projection, path, spath, ipath, baseDirty=true;
 
 const land=topojson.feature(WORLD_LAND, WORLD_LAND.objects.land);
@@ -196,11 +201,90 @@ function makeProjection(){
 function resize(){
   DPR=window.devicePixelRatio||1; const r=stage.getBoundingClientRect(); W=r.width; H=r.height;
   for(const c of [base,ships,issc]){ c.width=Math.round(W*DPR); c.height=Math.round(H*DPR); c.getContext('2d').setTransform(DPR,0,0,DPR,0,0); }
+  satc.width=Math.round(W*DPR); satc.height=Math.round(H*DPR);
   baseDirty=true; makeProjection(); drawTimeline();
 }
+// ---------- satellite surface (optional): NASA Blue Marble, reprojected per pixel on the GPU
+// The fragment shader inverts the same orthographic / equirectangular projection d3 uses, so the
+// imagery lines up with the vector borders and the ships. The image is only fetched when chosen.
+const SAT={gl:null,prog:null,tex:null,ready:false,loading:false,failed:false,tag:'',U:{}};
+function satImageURL(tag){ return Promise.resolve('lib/bluemarble_'+tag+'.jpg'); }
+function satInit(){
+  const gl=satc.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true}); if(!gl) throw new Error('WebGL not available');
+  const der=!!gl.getExtension('OES_standard_derivatives');
+  const vs='attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }';
+  const fs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;
+uniform sampler2D tex; uniform float H, dpr, mode, k; uniform vec2 c, rot;
+const float PI=3.141592653589793;
+void main(){
+  vec2 p=vec2(gl_FragCoord.x, H-gl_FragCoord.y)/dpr;
+  float lon, lat;
+  if(mode<0.5){
+    float X=(p.x-c.x)/k, Y=-(p.y-c.y)/k, r2=X*X+Y*Y;
+    if(r2>1.0){ gl_FragColor=vec4(0.); return; }
+    float z=sqrt(1.0-r2), cb=cos(rot.y), sb=sin(rot.y);
+    vec3 v=vec3(z*cb+Y*sb, X, -z*sb+Y*cb);           // undo d3's phi rotation
+    lon=atan(v.y,v.x)-rot.x; lat=asin(clamp(v.z,-1.,1.));
+  } else {
+    lon=(p.x-c.x)/k; lat=-(p.y-c.y)/k;
+    if(abs(lat)>PI/2.0 || abs(lon)>PI){ gl_FragColor=vec4(0.); return; }
+    lon-=rot.x;
+  }
+  float u=lon/(2.0*PI)+0.5, u1=fract(u), u2=fract(u+0.5)-0.5;
+  ${der?'float uu=fwidth(u1)<=fwidth(u2)+1e-6?u1:u2;':'float uu=u1;'}   // avoid a mip seam at the antimeridian
+  vec3 col=texture2D(tex,vec2(uu,0.5-lat/PI)).rgb;
+  float edge=mode<0.5?clamp((1.0-sqrt((p.x-c.x)*(p.x-c.x)+(p.y-c.y)*(p.y-c.y))/k)*k*1.5,0.,1.):1.0;   // soft limb
+  gl_FragColor=vec4(col*edge,edge);
+}`;
+  const sh=(t,src)=>{ const o=gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+  const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const a=gl.getAttribLocation(pr,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  for(const n of ['tex','H','dpr','mode','k','c','rot']) SAT.U[n]=gl.getUniformLocation(pr,n);
+  SAT.gl=gl; SAT.prog=pr;
+  const coarse=window.matchMedia && matchMedia('(pointer:coarse)').matches;
+  SAT.tag=(gl.getParameter(gl.MAX_TEXTURE_SIZE)>=8192 && !coarse)?'8k':'4k';   // phones/tablets get the 0.8 MB 4k image
+  satc.addEventListener('webglcontextlost',e=>{ e.preventDefault(); SAT.ready=false; SAT.gl=null; SAT.loading=false; });
+}
+function satLoad(){
+  if(SAT.ready||SAT.loading||SAT.failed) return; SAT.loading=true; updateSurfaceLabel();
+  try{ if(!SAT.gl) satInit(); }catch(err){ SAT.failed=true; SAT.loading=false; console.warn('satellite view:',err); updateSurfaceLabel(); return; }
+  satImageURL(SAT.tag).then(url=>new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=url; })).then(im=>{
+    const gl=SAT.gl; if(!gl) return;
+    const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    delete window['BLUEMARBLE_'+SAT.tag.toUpperCase()];
+    SAT.tex=t; SAT.ready=true; SAT.loading=false; updateSurfaceLabel(); baseDirty=true; requestDraw();
+  }).catch(err=>{ SAT.failed=true; SAT.loading=false; console.warn('satellite imagery failed to load',err); updateSurfaceLabel(); });
+}
+function updateSurfaceLabel(){ const o=el('surface').options[1]; o.textContent=SAT.failed?'Satellite (unavailable)':SAT.loading?'Satellite (loading…)':'Satellite'; }
+function renderSat(){
+  const gl=SAT.gl; gl.viewport(0,0,satc.width,satc.height); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const tr=projection.translate(), ro=projection.rotate();
+  gl.uniform1i(SAT.U.tex,0); gl.uniform1f(SAT.U.H,satc.height); gl.uniform1f(SAT.U.dpr,satc.width/W);
+  gl.uniform1f(SAT.U.mode,S.proj==='globe'?0:1); gl.uniform1f(SAT.U.k,projection.scale());
+  gl.uniform2f(SAT.U.c,tr[0],tr[1]); gl.uniform2f(SAT.U.rot,ro[0]*RAD,ro[1]*RAD);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+function satActive(){ return S.surface==='sat' && SAT.ready && SAT.gl; }
+
 function drawBase(){
   makeProjection();
   bctx.clearRect(0,0,W,H);
+  satc.style.display=satActive()?'block':'none';
+  if(satActive()){
+    renderSat();
+    bctx.beginPath(); path(grat); bctx.strokeStyle='rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
+    bctx.beginPath(); path(borders); bctx.strokeStyle='rgba(255,255,255,.22)'; bctx.lineWidth=.5; bctx.stroke();
+    bctx.beginPath(); path(sphere); bctx.strokeStyle='rgba(120,170,255,.45)'; bctx.lineWidth=1.2; bctx.stroke();
+    baseDirty=false; return;
+  }
   bctx.beginPath(); path(sphere); bctx.fillStyle='#0f2240'; bctx.fill();
   bctx.beginPath(); path(grat); bctx.strokeStyle='rgba(120,150,200,.13)'; bctx.lineWidth=.6; bctx.stroke();
   bctx.beginPath(); path(land); bctx.fillStyle='#24344f'; bctx.fill(); bctx.strokeStyle='#3b5276'; bctx.lineWidth=.6; bctx.stroke();
@@ -242,28 +326,37 @@ let center=[0,0], CX=1, CY=0, CZ=0;
 function visible(lon,lat){ if(S.proj!=='globe') return true; const a=lat*RAD,o=lon*RAD; return Math.cos(a)*Math.cos(o)*CX+Math.cos(a)*Math.sin(o)*CY+Math.sin(a)*CZ>0.0005; }
 
 let drawn=[]; // [x,y,i,j]
+// Fade-in: the globe starts empty; ships appear once playback starts. Every ship that comes into
+// existence (first fix reached, category switched back on, data chunk loaded) fades in over FADE ms.
+const FADE=900, PRES=new Uint8Array(NS), APPEAR=new Float64Array(NS);
+function startShips(){ if(S.started) return; S.started=true; const h=el('starthint'); h.style.opacity=0; setTimeout(()=>h.remove(),700); requestDraw(); }
 function drawShips(){
   sctx.clearRect(0,0,W,H);
+  if(!S.started){ drawn=[]; updateLegend(new Array(CATS.length).fill(0),0); return; }
+  const now=performance.now(), fading=[];
   center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); }
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
   const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6;
   const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>new Path2D());
   drawn=[]; let total=0;
   for(let i=0;i<NS;i++){
-    const c=SHIPS[i][2]; if(!catOn[c]) continue;
-    const p=shipPos(i,t); if(!p) continue;
+    const c=SHIPS[i][2]; if(!catOn[c]){ PRES[i]=0; continue; }
+    const p=shipPos(i,t); if(!p){ PRES[i]=0; continue; }
+    if(!PRES[i]){ PRES[i]=1; APPEAR[i]=now; }
     if(!visible(p.lon,p.lat)) continue;
     const xy=projection([p.lon,p.lat]); if(!xy) continue;
     const x=xy[0], y=xy[1]; if(x<-20||y<-20||x>W+20||y>H+20) continue;
     counts[c]++; total++;
-    const ho=S.hollow && p.interp, pp=(ho?(p.faded?fhpaths:hpaths):(p.faded?fpaths:paths))[c], rr=ho?r+0.5:r;
-    pp.moveTo(x+rr,y); pp.arc(x,y,rr,0,6.2832);
+    const ho=S.hollow && p.interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE;
+    const fd=fa<1, tk=fd?new Path2D():ticks[c], tr=fd?new Path2D():trails[c];   // fading ships get their own tick/trail paths
+    if(fd) fading.push([x,y,c,rr,ho,p.faded,fa,tk,tr]);
+    else { const pp=(ho?(p.faded?fhpaths:hpaths):(p.faded?fpaths:paths))[c]; pp.moveTo(x+rr,y); pp.arc(x,y,rr,0,6.2832); }
     drawn.push([x,y,i,p.j,p.interp]);
-    if(zoomed){ const cg=COG[p.j]; if(cg<3600){ const a=(cg/10-90)*Math.PI/180, L=4+r*2; ticks[c].moveTo(x,y); ticks[c].lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);} }
+    if(zoomed){ const cg=COG[p.j]; if(cg<3600){ const a=(cg/10-90)*Math.PI/180, L=4+r*2; tk.moveTo(x,y); tk.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);} }
     if(S.trail>0){
-      let k=p.j, first=true, px=x, py=y; trails[c].moveTo(x,y);
+      let k=p.j, px=x, py=y; tr.moveTo(x,y);
       while(k>=START[i] && t-T[k]<=S.trail){
-        if(visible(LON[k],LAT[k])){ const q=projection([LON[k],LAT[k]]); if(q && Math.abs(q[0]-px)<W/3){ trails[c].lineTo(q[0],q[1]); px=q[0];py=q[1]; } else if(q){ trails[c].moveTo(q[0],q[1]); px=q[0];py=q[1]; } }
+        if(visible(LON[k],LAT[k])){ const q=projection([LON[k],LAT[k]]); if(q && Math.abs(q[0]-px)<W/3){ tr.lineTo(q[0],q[1]); px=q[0];py=q[1]; } else if(q){ tr.moveTo(q[0],q[1]); px=q[0];py=q[1]; } }
         k--;
       }
     }
@@ -273,6 +366,14 @@ function drawShips(){
   sctx.globalAlpha=.42; CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(fpaths[c]); sctx.strokeStyle=catColor[c]; sctx.stroke(fhpaths[c]); }); sctx.globalAlpha=1;
   CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; sctx.stroke(hpaths[c]); });
   CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(paths[c]); if(zoomed){ sctx.strokeStyle=catColor[c]; sctx.lineWidth=1.2; sctx.stroke(ticks[c]); } });
+  for(const [x,y,c,rr,ho,fd,fa,tk,tr] of fading){ const e=fa*fa*(3-2*fa);   // smoothstep ease
+    sctx.strokeStyle=catColor[c]; sctx.fillStyle=catColor[c];
+    if(S.trail>0){ sctx.globalAlpha=e*.35; sctx.lineWidth=1; sctx.stroke(tr); }
+    sctx.lineWidth=r>=2?1.3:1.1; sctx.globalAlpha=e*(fd?.42:1); sctx.beginPath(); sctx.arc(x,y,rr,0,6.2832);
+    if(ho) sctx.stroke(); else sctx.fill();
+    if(zoomed){ sctx.lineWidth=1.2; sctx.stroke(tk); } }
+  sctx.globalAlpha=1;
+  if(fading.length && !S.playing) requestDraw();   // keep animating the fade while paused
   if(S.selected>=0) drawSelected();
   updateLegend(counts,total);
 }
@@ -372,7 +473,7 @@ const catBoxes=CATS.map((c,ci)=>{ const d=document.createElement('label'); d.cla
   legendItems.appendChild(d); return cb; });
 function setAllCats(on){ catBoxes.forEach((cb,ci)=>{ cb.checked=on; catOn[ci]=on; cb.parentNode.classList.toggle('off',!on); }); requestDraw(); }
 el('catAll').onclick=()=>setAllCats(true); el('catNone').onclick=()=>setAllCats(false);
-function updateLegend(counts,total){ counts.forEach((n,c)=>el('n'+c).textContent=n.toLocaleString()); el('stats').innerHTML=`${total.toLocaleString()} ships on screen · ${NS.toLocaleString()} tracks<br><span style="opacity:.7">● received fix · ○ interpolated · faded = parked after final fix or bridging a &gt;24 h gap</span>`+(ISSTXT?`<br><span style="color:#fff">◉ ISS</span> ${ISSTXT}`:''); }
+function updateLegend(counts,total){ counts.forEach((n,c)=>el('n'+c).textContent=n.toLocaleString()); el('stats').innerHTML=`${total.toLocaleString()} ships on screen · ${NS.toLocaleString()} tracks<br><span style="opacity:.7">● received fix · ○ interpolated · faded = parked after final fix or bridging a &gt;24 h gap</span>`+(ISSTXT?`<br><span style="color:#fff">◉ ISS</span> ${ISSTXT}`:'')+(satActive()?'<br><span style="opacity:.7">Imagery: NASA Blue Marble (Dec 2004)</span>':''); }
 function fmtTime(t){ const d=new Date((T0+t)*1000); return d; }
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function pad(n){return String(n).padStart(2,'0');}
@@ -446,6 +547,7 @@ function runSearch(){
   resBox.innerHTML=h;
 }
 function goToShip(i){
+  startShips();
   // jump to the ship: keep the current time if it is between its first and last fix, else go to its first fix
   if(S.t<TMIN[i]||S.t>TMAX[i]) S.t=TMIN[i];
   if(S.playing) setPlaying(false);
@@ -510,6 +612,7 @@ el('zin').onclick=()=>setScale(S.scale*1.6); el('zout').onclick=()=>setScale(S.s
 el('zreset').onclick=()=>{ S.scale=1; S.tx=0; S.ty=0; S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 function centerOn(lon,lat){ if(S.proj==='globe') S.rot=[-lon,-lat]; else { S.rot=[0,0]; S.tx=0; S.ty=0; makeProjection(); const q=projection([lon,lat]); S.tx=W/2-q[0]; S.ty=H/2-q[1]; } baseDirty=true; }
 
+el('surface').onchange=e=>{ S.surface=e.target.value; if(S.surface==='sat') satLoad(); baseDirty=true; requestDraw(); };
 el('proj').onchange=e=>{ S.proj=e.target.value; S.scale=1; S.tx=0; S.ty=0; if(S.proj==='map') S.rot=[0,0]; else S.rot=[-20,-15]; baseDirty=true; requestDraw(); };
 el('speed').onchange=e=>S.speed=+e.target.value;
 el('persist').onchange=e=>{ S.persist=+e.target.value; requestDraw(); };
@@ -520,10 +623,10 @@ el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clea
 el('follow').onchange=e=>{ S.follow=e.target.checked; requestDraw(); };
 el('hollow').onchange=e=>{ S.hollow=e.target.checked; requestDraw(); };
 const playBtn=el('play');
-function setPlaying(p){ S.playing=p; playBtn.textContent=p?'❚❚ Pause':'▶ Play'; last=performance.now(); if(p) loop(); }
+function setPlaying(p){ if(p) startShips(); S.playing=p; playBtn.textContent=p?'❚❚ Pause':'▶ Play'; last=performance.now(); if(p) loop(); else requestDraw(); }
 playBtn.onclick=()=>setPlaying(!S.playing);
-el('back').onclick=()=>{ S.t=Math.max(0,S.t-S.speed); requestDraw(); };
-el('fwd').onclick=()=>{ S.t=Math.min(tEnd,S.t+S.speed); requestDraw(); };
+el('back').onclick=()=>{ startShips(); S.t=Math.max(0,S.t-S.speed); requestDraw(); };
+el('fwd').onclick=()=>{ startShips(); S.t=Math.min(tEnd,S.t+S.speed); requestDraw(); };
 window.addEventListener('keydown',e=>{ if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)) return;
   if(e.code==='Space'){ e.preventDefault(); setPlaying(!S.playing); }
   if(e.code==='ArrowRight'){ el('fwd').click(); } if(e.code==='ArrowLeft'){ el('back').click(); }
@@ -545,7 +648,7 @@ function drawTimeline(){
   const x=S.t/(tEnd)*TW; tlc.fillStyle='#4fb3ff'; tlc.fillRect(x-1,0,2,TH);
 }
 let scrub=false;
-function seek(e){ const r=tl.getBoundingClientRect(); S.t=Math.max(0,Math.min(tEnd,(e.clientX-r.left)/r.width*tEnd)); requestDraw(); }
+function seek(e){ startShips(); const r=tl.getBoundingClientRect(); S.t=Math.max(0,Math.min(tEnd,(e.clientX-r.left)/r.width*tEnd)); requestDraw(); }
 el('timeline').addEventListener('pointerdown',e=>{ scrub=true; el('timeline').setPointerCapture(e.pointerId); seek(e); });
 el('timeline').addEventListener('pointermove',e=>{ if(scrub) seek(e); });
 el('timeline').addEventListener('pointerup',()=>scrub=false);

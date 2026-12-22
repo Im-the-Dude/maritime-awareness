@@ -44,5 +44,5 @@ then open <http://localhost:8000/>.
 
 ## Credits
 
-Map: Natural Earth via world-atlas. Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
+Map: Natural Earth via world-atlas. Satellite view: NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain), loaded only when selected. Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
 ISS elements: Space-Track.org via IAU CPS SatChecker, propagated with SGP4.
