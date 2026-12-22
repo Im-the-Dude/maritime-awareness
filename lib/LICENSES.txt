@@ -16,7 +16,7 @@ data/sea_routes.bin.gz - predicted water-only paths for the optional "Sea routes
   searoute-py (Apache-2.0, https://github.com/genthalili/searoute-py) on its Marnet shipping-lane network
   (derived from Eurostat SeaRoute, EUPL-1.2, https://github.com/eurostat/searoute, originally based on Oak Ridge
   National Laboratory's Global Shipping Lane Network) and Natural Earth 1:10m land (public domain).
-  These paths are estimates, not recorded positions; the viewer draws them as dotted light-blue lines.
+  These paths are estimates, not recorded positions; the viewer draws them as dotted magenta lines.
 
 lib/bluemarble_4k.jpg - NASA Blue Marble Next Generation, December 2004 (backdrop of the satellite view)
   (world.200412.3x21600x10800, downsampled). Imagery by Reto Stockli, NASA Earth Observatory.

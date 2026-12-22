@@ -196,10 +196,11 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
           <option value="86400">24 h</option></select></label>
       <label><input type="checkbox" id="skip" checked> Skip data gaps when playing</label>
       <label><input type="checkbox" id="heading" checked> Heading ticks when zoomed</label>
-      <label title="Where the straight line between two fixes crosses land, move the ship along a predicted water-only route instead. Predicted stretches are drawn as dotted light-blue lines; they are estimates, not recorded data."><input type="checkbox" id="sea"> <span id="seaLabel">Sea routes</span></label>
+      <label title="Where the straight line between two fixes crosses land, move the ship along a predicted water-only route instead. Predicted stretches are drawn as dotted magenta lines; they are estimates, not recorded data."><input type="checkbox" id="sea"> <span id="seaLabel">Sea routes</span></label>
       <label title="Filled dot = at a received position report; hollow ring = position interpolated between two reports"><input type="checkbox" id="hollow"> Interpolated = hollow</label>
       <label><input type="checkbox" id="iss" checked> ISS</label>
       <label title="Keep the globe centred under the ISS"><input type="checkbox" id="follow"> Follow ISS</label>
+      <label title="While playing, the globe turns slowly on its axis. It holds while you drag or zoom and carries on a moment after you let go. Globe view only."><input type="checkbox" id="spin"> Auto-rotate</label>
       <span class="sub"><span style="display:inline-block;width:10px;height:10px;background:#2f5f93;vertical-align:-1px"></span> raw signal (CRC-verified) &nbsp;<span style="display:inline-block;width:10px;height:10px;background:#9a7a3a;vertical-align:-1px"></span> original Processed only &nbsp;<span style="display:inline-block;width:10px;height:10px;background:rgba(231,182,90,.3);vertical-align:-1px"></span> no data</span>
     </div>
   </footer>
@@ -228,7 +229,7 @@ const TMIN=new Uint32Array(NS).fill(4294967295), TMAX=new Uint32Array(NS);
 let tEnd=M.tEnd;
 
 const COLORS={"Cargo":"#4fb3ff","Tanker":"#ff6b5e","Passenger":"#c18cff","Fishing":"#ffd24a","Tug/Tow":"#ff9f40",
-  "High-speed craft":"#ff5fc7","Sailing/Pleasure":"#5be3a6","Special/Service":"#9be35b","Other":"#b9c4d6",
+  "High-speed craft":"#00f0ff","Sailing/Pleasure":"#5be3a6","Special/Service":"#9be35b","Other":"#b9c4d6",
   "Unknown (Class B)":"#7f8ea8","Unknown":"#a7b3c9"};
 const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map(()=>true);
 
@@ -236,7 +237,7 @@ const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map
 const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- state
-const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, iss:true, follow:false, hollow:false, started:false, sea:false,
+const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, iss:true, follow:false, spin:false, hollow:false, started:false, sea:false,
   surface:'map', proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
 const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
@@ -460,8 +461,8 @@ function slerp(la1,lo1,la2,lo2,f){
 // route was precomputed offline (scripts/sea_routes.py: Natural Earth land test + Marnet shipping-lane
 // network, with checks that keep river/canal traffic straight). With the toggle on, ships glide along that
 // route at constant speed. These stretches are predictions, never recorded data, and are drawn as a dotted
-// light-blue line (labelled "predicted" on the selected ship's track).
-const PRED='#9fe3ff';
+// magenta line (labelled "predicted" on the selected ship's track).
+const PRED='#ff3df2';
 const SR={ready:false,loading:false,failed:false,seg:null,off:null,lat:null,lon:null,cache:new Map()};
 function srFetch(){ return getBuf(M.sea_routes.file).then(buf=>{ const h=new Uint32Array(buf,0,2), n=h[0], m=h[1]; let o=8;
   const seg=new Uint32Array(buf,o,n); o+=4*n; const off=new Uint32Array(buf,o,n+1); o+=4*(n+1);
@@ -842,13 +843,13 @@ function nearest(mx,my){ let best=-1,bd=64; for(let k=0;k<drawn.length;k++){ con
 
 // ---------- interaction
 let drag=null, pointers=new Map(), pinch0=null;
-stage.addEventListener('pointerdown',e=>{ stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
+stage.addEventListener('pointerdown',e=>{ holdSpin(); stage.setPointerCapture(e.pointerId); pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:S.scale}; }
   drag={x:e.offsetX,y:e.offsetY,rot:S.rot.slice(),tx:S.tx,ty:S.ty,moved:false}; stage.classList.add('dragging'); });
 stage.addEventListener('pointermove',e=>{
   if(pointers.has(e.pointerId)) pointers.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pointers.size===2 && pinch0){ const [a,b]=[...pointers.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); setScale(pinch0.s*d/pinch0.d); return; }
-  if(drag){ const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
+  if(drag){ holdSpin(); const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y; if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
     if(S.proj==='globe'){ const k=180/(Math.PI*baseScale()*S.scale); S.rot=[drag.rot[0]+dx*k, Math.max(-89,Math.min(89,drag.rot[1]-dy*k))]; }
     else { S.tx=drag.tx+dx; S.ty=drag.ty+dy; }
     baseDirty=true; requestDraw(); tip.style.display='none'; return; }
@@ -859,10 +860,11 @@ stage.addEventListener('pointermove',e=>{
 });
 function endPtr(e){ pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
   if(drag && !drag.moved && e.type==='pointerup'){ const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(drawn[k][2]); }
-  drag=null; stage.classList.remove('dragging'); }
+  drag=null; stage.classList.remove('dragging'); holdSpin(); }
 stage.addEventListener('pointerup',endPtr); stage.addEventListener('pointercancel',endPtr);
 stage.addEventListener('pointerleave',()=>{ tip.style.display='none'; });
 function setScale(s, mx, my){
+  holdSpin();
   s=Math.max(0.6,Math.min(2500,s));   // 2500 ≈ Sentinel-2's 10 m pixels
   if(mx===undefined){ mx=W/2; my=H/2; }
   if(S.proj==='globe'){
@@ -904,7 +906,8 @@ el('trail').onchange=e=>{ S.trail=+e.target.value; requestDraw(); };
 el('skip').onchange=e=>S.skip=e.target.checked;
 el('heading').onchange=e=>{ S.heading=e.target.checked; requestDraw(); };
 el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clearRect(0,0,W,H); } requestDraw(); };
-el('follow').onchange=e=>{ S.follow=e.target.checked; requestDraw(); };
+el('follow').onchange=e=>{ S.follow=e.target.checked; if(S.follow){ S.spin=false; el('spin').checked=false; } requestDraw(); };
+el('spin').onchange=e=>{ S.spin=e.target.checked; if(S.spin && S.follow){ S.follow=false; el('follow').checked=false; } spinHold=0; };
 el('sea').onchange=e=>{ S.sea=e.target.checked; if(S.sea) srLoad(); SR.cache.clear(); requestDraw(); };
 el('hollow').onchange=e=>{ S.hollow=e.target.checked; requestDraw(); };
 const playBtn=el('play');
@@ -941,6 +944,10 @@ el('timeline').addEventListener('pointerup',()=>scrub=false);
 
 // ---------- render loop
 let pending=false, last=performance.now();
+// auto-rotate: while playing, turn the globe eastward at a steady on-screen speed (one turn a minute when fully
+// zoomed out, slower in degrees when zoomed in); any drag, pinch or zoom holds it until SPIN_RESUME ms after the last one
+const SPIN_DEG=6, SPIN_RESUME=2500; let spinHold=0;
+function holdSpin(){ spinHold=performance.now()+SPIN_RESUME; }
 function requestDraw(){ if(!pending){ pending=true; requestAnimationFrame(frame); } }
 function frame(){ pending=false; render(); }
 function render(){
@@ -955,6 +962,8 @@ function loop(){
   if(!S.playing) return;
   const now=performance.now(), dt=Math.min(0.1,(now-last)/1000); last=now;
   S.t+=dt*S.speed;
+  if(S.spin && S.proj==='globe' && !S.follow && !drag && !pointers.size && now>=spinHold){
+    S.rot=[((S.rot[0]+dt*SPIN_DEG/Math.max(1,S.scale)+180)%360+360)%360-180, S.rot[1]]; baseDirty=true; }
   if(S.skip){ let h=(S.t/3600)|0; let k=h; while(k<NH && !HIST[k] && !HIST[Math.max(0,k-1)]) k++; if(k>h+2) S.t=k*3600; }
   if(S.t>=tEnd){ S.t=tEnd; setPlaying(false); }
   render(); requestAnimationFrame(loop);
