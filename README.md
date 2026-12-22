@@ -1,6 +1,6 @@
 # GLASS AIS – vessel movements on a globe
 
-Interactive globe of space-based AIS ship reports (Oct 2016 – Jun 2017) received by the GLASS
+Interactive globe of space-based AIS ship reports (Sep 2016 – Jun 2017) received by the GLASS
 Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 
 * Play / pause, speed control, clickable timeline, UTC time code
@@ -9,6 +9,13 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Data: CRC-validated, de-duplicated, GPS-to-UTC corrected AIVDM; Nov 22 – Dec 31 2016 comes from the
   original processed output (no raw signal files survive for those days) and is marked as such
 * Ship positions are thinned to at most one fix per vessel per 20 minutes to keep the download small
+* GLASS spectrum-survey playback: pick a recording to jump to its ISS pass at real-time speed, with a ribbon
+  along the ISS ground track coloured by AIS channel level each second and a scrolling waterfall
+  (`data/surveys/`: a small index, plus one file per recording loaded only when it is picked)
+* GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
+  for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
+  can be shown as small squares coloured by virtual radio (`data/datalog_unid.js`, loaded only when that
+  toggle is switched on), and a virtual-radio (VR 0-7) filter applies to both
 
 The site is fully static (no build step, no server code). Total size is about the sum of `data/` + `lib/`.
 
