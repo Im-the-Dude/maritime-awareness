@@ -442,15 +442,23 @@ function renderISS(now){
   const past=[], fut=[];
   for(let m=-46;m<=0;m++){ const p=issAt(u+m*60); past.push(p?issScreen(p[0],p[1],p[2]):null); }
   for(let m=0;m<=46;m++){ const p=issAt(u+m*60); fut.push(p?issScreen(p[0],p[1],p[2]):null); }
-  polyAt(ictx,past,[],'rgba(255,255,255,.75)',1.6); polyAt(ictx,fut,[2,4],'rgba(255,255,255,.5)',1.3);
+  if(S.proj==='globe'){ polyAt(ictx,past,[],'rgba(255,255,255,.75)',1.6); polyAt(ictx,fut,[2,4],'rgba(255,255,255,.5)',1.3); }
+  else {   // flat map: draw as geographic lines so d3 cuts them at the map edge instead of joining across the map
+    const ll=(a,b)=>{ const c=[]; for(let m=a;m<=b;m++){ const p=issAt(u+m*60); if(p) c.push([p[1],p[0]]); } return {type:'LineString',coordinates:c}; };
+    for(const [g,dash,st,lw] of [[ll(-46,0),[],'rgba(255,255,255,.75)',1.6],[ll(0,46),[2,4],'rgba(255,255,255,.5)',1.3]]){
+      if(g.coordinates.length<2) continue; ictx.setLineDash(dash); ictx.strokeStyle=st; ictx.lineWidth=lw; ictx.beginPath(); ipath(g); ictx.stroke(); }
+    ictx.setLineDash([]);
+  }
   const sp=issScreen(q[0],q[1],q[2]); if(!sp) return;
   // sub-satellite point + drop line (shows the height above the surface)
   const g=issScreen(q[0],q[1],0);
   if(g && g.z>=0){ ictx.beginPath(); ictx.ellipse(g.x,g.y,5,2.5,0,0,6.2832); ictx.fillStyle='rgba(0,0,0,.45)'; ictx.fill();
     if(sp.vis){ ictx.setLineDash([2,3]); ictx.strokeStyle='rgba(255,255,255,.6)'; ictx.lineWidth=1; ictx.beginPath(); ictx.moveTo(g.x,g.y); ictx.lineTo(sp.x,sp.y); ictx.stroke(); ictx.setLineDash([]); } }
   if(sp.vis){
-    const nx=issAt(u+60), n2=nx?issScreen(nx[0],nx[1],nx[2]):null;
-    const ang=n2?Math.atan2(-(n2.x-sp.x), n2.y-sp.y):0;
+    let nx=issAt(u+60), n2=nx?issScreen(nx[0],nx[1],nx[2]):null, dx=n2?n2.x-sp.x:0, dy=n2?n2.y-sp.y:1;
+    if(n2 && S.proj!=='globe' && Math.abs(dx)>projection.scale()*Math.PI){   // next point is across the map edge: use the previous one
+      const pv=issAt(u-60), p2=pv?issScreen(pv[0],pv[1],pv[2]):null; if(p2){ dx=sp.x-p2.x; dy=sp.y-p2.y; } }
+    const ang=n2?Math.atan2(-dx, dy):0;
     const size=44*Math.min(2.6,1+Math.log2(Math.max(1,S.scale))*0.35);
     drawStation(ictx,sp.x,sp.y,ang,size,now,sp.z>=0?1:0.75);
     ictx.font='600 12px system-ui'; ictx.lineWidth=3; ictx.strokeStyle='rgba(8,14,26,.9)';
