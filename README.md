@@ -58,3 +58,41 @@ then open <http://localhost:8000/>.
 Map: Natural Earth via world-atlas. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
 ISS elements: Space-Track.org via IAU CPS SatChecker, propagated with SGP4.
 Predicted sea routes (optional, off by default): searoute-py / Marnet network (Eurostat SeaRoute) and Natural Earth land; estimates, not recorded data.
+
+## Spectrum survey names
+
+The viewer names each survey by the area under the ISS ground track during the recording. Original names:
+
+| Start (UTC) | Name in the viewer | Original name | Folder |
+|---|---|---|---|
+| 2016-11-28 20:50:26 | Eastern Atlantic → Europe → Central Asia | flight 1 | `2016-11-28\Spectrum Survey - 2016-11-28 (1) - Flight` |
+| 2016-11-28 22:26:48 | Eastern Atlantic → Europe → Caspian Sea | flight 2 | `2016-11-28\Spectrum Survey - 2016-11-28 (2) - Flight` |
+| 2016-12-01 15:37:55 | Western North Pacific, near Wake Island | test1 (161.5 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` |
+| 2016-12-01 15:38:32 | Western North Pacific, near Wake Island | test1 (430.2 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` |
+| 2016-12-01 15:42:34 | Central Pacific, Kiribati to Tuvalu | test2 | `2016-12-01\Spectrum Survey - 2016-12-01 (test2)` |
+| 2016-12-01 16:39:10 | North Africa → Mediterranean → Black Sea | test3 | `2016-12-01\Spectrum Survey - 2016-12-01 (test3)` |
+| 2016-12-05 22:25:47 | Eastern Pacific → Mexico → North America | 0.1MHz, E Pacific | `2016-12-05\Spectrum Survey - 2016-12-05 (0.1MHz, E Pacific)` |
+| 2016-12-05 22:48:54 | North Atlantic → Mediterranean → North Africa | 0.1MHz, N Atlantic | `2016-12-05\Spectrum Survey - 2016-12-05 (0.1MHz, N Atlantic)` |
+| 2016-12-06 15:31:50 | North Africa → Europe → Central Asia | 0.1MHz, N Africa & M… | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, N Africa & M` |
+| 2016-12-06 15:59:46 | Taiwan → Western Pacific → Coral Sea | 0.1MHz, E China Sea | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz,E China Sea)` |
+| 2016-12-06 16:31:21 | South Pacific → Chile | 0.1MHz, S Pacific | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, S Pacific)` |
+| 2016-12-06 17:37:05 | South China Sea → Indonesia → Australia | 0.1MHz, S China Sea | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, S China Sea)` |
+| 2016-12-06 21:29:05 | Eastern South Pacific, east of the Marquesas | EU test 1 | `Misc\EU Tests\EU Spectrum Survey Test - 1` |
+| 2016-12-07 15:26:44 | Oceania → South Pacific | 0.1MHz, S Pacific… | `2016-12-07\Spectrum Survey - 2016-12-07 (0.1MHz, S Pacific &` |
+| 2016-12-07 16:13:34 | Eastern Atlantic → Europe → Central Asia | 1MHz, E Atlantic & E… | `2016-12-07\Spectrum Survey - 2016-12-07 (1MHz, E Atlantic & E` |
+| 2016-12-07 16:28:15 | Central Asia → South China Sea → Australia | 1MHz, S China Sea | `2016-12-07\Spectrum Survey - 2016-12-07 (1MHz, S China Sea)` |
+| 2016-12-07 17:47:03 | North Atlantic, between Bermuda and the Azores | FU test 2016-12-07 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-07 (1)` |
+| 2016-12-07 17:51:49 | Eastern Atlantic → Europe → Central Asia | 1 MHz, N Atlantic… | `2016-12-07\Spectrum Survey - 2016-12-07 (1 MHz, N Atlantic &` |
+| 2016-12-08 16:08:12 | Eastern Australia → Tasman Sea | EU test 2 | `Misc\EU Tests\EU Spectrum Survey Test - 2` |
+| 2016-12-08 21:47:45 | North Atlantic, south-east of Greenland | FU test 2016-12-08 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-08 (1)` |
+| 2016-12-13 17:55:25 | Central Indian Ocean, Maldives to Chagos | FU test 2016-12-13 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (1)` |
+| 2016-12-13 18:07:00 | Southern Indian Ocean, south-west of Australia | FU test 2016-12-13 (2) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (2)` |
+| 2016-12-13 18:25:20 | South Pacific, east of New Zealand | FU test 2016-12-13 (3) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (3)` |
+| 2016-12-13 19:48:09 | Southern Ocean, south of Australia | FU test 2016-12-13 (4) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (4)` |
+| 2016-12-13 20:01:19 | South Pacific, north-east of New Zealand | FU test 2016-12-13 (5) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (5)` |
+| 2016-12-14 15:02:35 | Eastern Atlantic → Europe → Southern Russia | 0.1MHz, N Atlantic… | `2016-12-14\Spectrum Survey - 2016-12-14 (0.1MHz, N Atlantic &` |
+| 2016-12-15 15:47:12 | Eastern Atlantic → Europe → Middle East | 1 MHz, N Atlantic… | `2016-12-15\Spectrum Survey - 2016-12-15 (1 MHz, N Atlantic &` |
+| 2017-02-21 20:20:38 | Southern Ocean, south of Africa | survey | `2017-02-21` |
+| 2017-02-22 13:33:15 | South Pacific → Eastern Pacific | survey | `2017-02-22` |
+| 2017-03-02 23:24:35 | South Pacific → Patagonia → South Atlantic | survey | `2017-03-02` |
+| 2017-04-06 22:01:52 | Mexico → North America → Labrador Sea | U.S. Ham Radio - 144-148 MHz | `U.S. Ham Radio - 144-148 MHz - 2017-04-06\Spectrum Data` |

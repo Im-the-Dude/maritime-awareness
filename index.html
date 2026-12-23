@@ -829,7 +829,9 @@ const svBand=r=>r.ais?`AIS band, ${(r.bin_hz/1000).toFixed(r.bin_hz<1000?3:2).re
 function svLevelTxt(r){ if(r.blank_pct>=50) return `<span class="bl">blank ${Math.round(r.blank_pct)}%</span>`;
   return r.ais?`A ${r.a_db==null?'–':r.a_db.toFixed(0)} · B ${r.b_db==null?'–':r.b_db.toFixed(0)} dB`:`act ${r.act_db==null?'–':r.act_db.toFixed(0)} dB`; }
 const svList=el('svList');
-svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(r.folder)}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.label)} · ${svDur(r.seconds)} · ${svBand(r)}</span></div>`).join('');
+// line 2: the geographic area under the ISS ground track; the original name, folder, length and band are in the tooltip
+const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`;
+svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}</span></div>`).join('');
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 function setSurveys(open){ el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
@@ -846,7 +848,7 @@ async function svPick(id){
   S.follow=true; el('follow').checked=true;                      // keep the ISS (and the ribbon under it) in view
   if(S.proj==='globe' && S.scale<2.5){ S.scale=2.5; makeProjection(); }
   centerOn(r.lon[0],r.lat[0]); baseDirty=true;
-  el('wfTitle').textContent=`${svFmt(r.t0)} UTC · ${r.label}`;
+  el('wfTitle').textContent=`${svFmt(r.t0)} UTC · ${r.area||r.label}`; el('wfTitle').title=svTip(r);
   if(isPhone()) setMenu(false);
   setPlaying(true); requestDraw();
 }
