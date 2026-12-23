@@ -11,7 +11,11 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Ship positions are thinned to at most one fix per vessel per 20 minutes to keep the download small
 * GLASS spectrum-survey playback: pick a recording to jump to its ISS pass at real-time speed, with a ribbon
   along the ISS ground track coloured by AIS channel level each second and a scrolling waterfall
-  (`data/surveys/`: a small index, plus one file per recording loaded only when it is picked)
+  (`data/surveys/`: a small index, plus one file per recording loaded only when it is picked); the waterfall
+  pops out (⧉) into a window you can drag and resize, full screen on phones, with a sharper waterfall
+  (`<id>_hi.js`, loaded only when popped out), and *Exit survey* restores normal playback
+* Outlier fixes (outside the ISS's AIS footprint, or > 60 kn to and from both neighbours) were removed before
+  publishing; trails show only the movement within the chosen trail time
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
   can be shown as small squares coloured by virtual radio (`data/datalog_unid.js`, loaded only when that

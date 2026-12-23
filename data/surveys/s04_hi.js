@@ -1,0 +1,1 @@
+window.SURVEY_HI_LOADED&&SURVEY_HI_LOADED({"id":"s04","wf":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAAECAAAAACFVDbxAAAARUlEQVR42mNgGAWjYBSMgiEDGHUYGBi2+DDwfMGt5oYGhITQGIDnC1wNFvBCgh7ekHhBTbN4GBi+wDxGFVDhcyOFOJU8AOWwDjqEi/ANAAAAAElFTkSuQmCC","wf_cols":400,"wf_rows_per_s":4,"wf_levels":61,"wf_scale":4,"wf_f0_mhz":430.1976,"wf_f1_mhz":431.1976});

@@ -55,7 +55,21 @@
   #svList .sv .bl{color:#e7b65a} #svNote{color:var(--muted);font-size:11px;margin-top:5px}
   #wf{position:absolute;right:12px;top:140px;width:250px;z-index:5;display:none;background:rgba(12,19,34,.94);border:1px solid var(--line);border-radius:8px;padding:7px 8px 8px;font-size:11.5px}
   #wf.open{display:block} #wfHead{display:flex;align-items:flex-start;gap:6px} #wfHead b{flex:1;min-width:0;font-size:12px;line-height:1.25}
-  #wfClose{flex:none;width:24px;height:22px;padding:0;margin:-2px -3px 0 0}
+  #info a.sslink{color:var(--accent);text-decoration:none} #info a.sslink:hover{text-decoration:underline}
+  html.phone #info a.sslink{display:inline-block;padding:4px 0}
+  #wfClose,#wfPop{flex:none;width:24px;height:22px;padding:0;margin:-2px -3px 0 0;font-size:13px;line-height:1}
+  #wfPop{margin-right:2px} #wfTools{display:none;align-items:center;gap:6px;color:var(--muted);margin:2px 0 3px}
+  #wfTools select{background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit;padding:1px 3px}
+  #wf.pop{display:none;right:auto;flex-direction:column;resize:both;overflow:hidden;min-width:260px;min-height:220px;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:12px}
+  #wf.pop.open{display:flex} #wf.pop #wfHead{cursor:move;touch-action:none;user-select:none} #wf.pop #wfTitle{font-size:13px}
+  #wf.pop #wfTools{display:flex} #wf.pop #wfc{flex:1;min-height:0;height:auto}
+  #wf.pop::after{content:'';position:absolute;right:2px;bottom:2px;width:10px;height:10px;pointer-events:none;border-right:2px solid #5a6b8c;border-bottom:2px solid #5a6b8c;border-radius:0 0 3px 0}
+  html.phone #wf.pop{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;resize:none;border-radius:0;border:none;z-index:40;background:#0b1220;padding:10px 12px calc(60px + env(safe-area-inset-bottom));font-size:13px}
+  html.phone #wf.pop::after{display:none} html.phone #wf.pop #wfHead{cursor:default}
+  html.phone #wf.pop #wfClose,html.phone #wf.pop #wfPop{width:34px;height:32px;font-size:16px}
+  html.phone #wf.pop #wfc{height:auto}
+  #svExit{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:45;display:none;background:#e7b65a;color:#1a1204;border:none;border-radius:16px;padding:6px 14px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer}
+  #svExit.on{display:block} html.phone #svExit{top:auto;bottom:10px;padding:8px 16px;font-size:13px} html.phone #wf.pop.open~#svExit{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom))}
   #wfRead{color:var(--muted);margin:3px 0 4px;min-height:2.6em;line-height:1.3} #wfRead b{color:var(--text)}
   #wf #wfc{position:static;inset:auto;display:block;width:100%;height:230px;border-radius:4px}
   @media (max-width:700px){ #wf{right:auto;left:8px;top:8px;width:min(52vw,210px);padding:5px 6px 6px;font-size:10.5px} #wfc{height:150px} #wfRead{min-height:2.4em} #wf #wfc{height:150px} }
@@ -201,7 +215,8 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div id="tip"></div>
     <div id="info"></div>
     <div id="loadNote"></div>
-    <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfClose" title="Close the survey (ribbon and waterfall)" aria-label="Close survey">✕</button></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
+    <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
+    <button id="svExit" title="Leave the survey: restores playback speed, Follow ISS and gap skipping, and closes the waterfall">⏏ Exit survey</button>
     <div id="aboutPop" role="dialog" aria-label="About this data"><button class="x" id="aboutClose" aria-label="Close">✕</button><div id="aboutBody"></div></div>
     <div id="menuPanel" role="dialog" aria-label="Filters, search and display options"><div id="menuHead"><b>Ships &amp; display</b><button class="x" id="menuClose" aria-label="Close">✕</button></div><div id="menuBody"></div></div>
     <div id="loading">Loading AIS data…</div>
@@ -536,10 +551,18 @@ function routeAt(g,f){   // position at fraction f of the route length, and the 
   const a=g.pts[k-1], b=g.pts[k], seg=g.cum[k]-g.cum[k-1], u=seg>0?(d-g.cum[k-1])/seg:0;
   const q=slerp(a[0],a[1],b[0],b[1],Math.max(0,Math.min(1,u))); return [q[0],q[1],k-1];
 }
+// Outlier fixes were removed offline (scripts/flag_outliers.py). Where two fixes still conflict and it cannot be
+// told which is right, trails and the selected track skip the hop and the ship does not glide across it: (great-circle distance > 60 kn x time + 2 km,
+// the same rule as the data checks); the data itself is unchanged. Cached per hop: 0 unknown, 1 plausible, 2 too fast.
+let FASTC=new Uint8Array(T.length), trailSkipped=0;
+function fastHop(j){ let v=FASTC[j]; if(!v){ const km=gcDeg([LAT[j],LON[j]],[LAT[j+1],LON[j+1]])*RAD*6371, h=(T[j+1]-T[j])/3600; v=FASTC[j]=km>60*1.852*h+2?2:1; } return v===2; }
 function shipPos(i,t){
   if(t<TMIN[i]) return null;
   if(S.persist>0 && t>TMAX[i]+S.persist) return null;
   const j=lastIdx(i,t); if(j<0) return null;
+  if(j+1<START[i+1] && routeIdx(j)<0 && fastHop(j)){   // two fixes that conflict (> 60 kn): no glide, the ship waits at its fix
+    return {lat:LAT[j],lon:LON[j],j,seg:j,f:0,r:-1,wk:-1,faded:T[j+1]-T[j]>LONGGAP,interp:false,pred:false};
+  }
   if(j+1<START[i+1]){
     const g=T[j+1]-T[j], f=g>0?(t-T[j])/g:0, r=routeIdx(j);
     let q, wk=-1;
@@ -572,7 +595,7 @@ function drawShips(){
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
   const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6;
   const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>new Path2D());
-  drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D();
+  drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(); trailSkipped=0;
   for(let i=0;i<NS;i++){
     const c=SHIPS[i][2]; if(!catOn[c]){ PRES[i]=0; continue; }
     const p=shipPos(i,t); if(!p){ PRES[i]=0; continue; }
@@ -590,16 +613,19 @@ function drawShips(){
     if(zoomed){ const cg=COG[p.j]; if(cg<3600){ const a=(cg/10-90)*Math.PI/180, L=4+r*2; tk.moveTo(x,y); tk.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);} }
     if(p.pred && S.scale>=12) predRing.moveTo(x+r+2.2,y), predRing.arc(x,y,r+2.2,0,6.2832);
     if(S.trail>0){
-      // walk back from the ship to the fixes inside the trail window; routed hops go to the predicted path
-      const solid=penOf(tr), pred=penOf(predTrail); let k=p.seg;
-      if(p.r>=0){ const rg=routeGeom(p.r,k); penJump(pred,p.lat,p.lon); for(let w=p.wk;w>=0;w--) penTo(pred,rg.pts[w][0],rg.pts[w][1]); }
-      else { penJump(solid,p.lat,p.lon); penTo(solid,LAT[k],LON[k]); }
-      while(k>START[i] && t-T[k-1]<=S.trail){
-        const r2=routeIdx(k-1);
-        if(r2>=0){ const rg=routeGeom(r2,k-1); penJump(pred,LAT[k],LON[k]); for(let w=rg.pts.length-2;w>=0;w--) penTo(pred,rg.pts[w][0],rg.pts[w][1]); }
-        else { penJump(solid,LAT[k],LON[k]); penTo(solid,LAT[k-1],LON[k-1]); }
-        k--;
-      }
+      // walk back from the ship over the last S.trail seconds; routed hops go to the predicted path.
+      // A hop that would need > 60 kn is left out (line broken), and a hop that started before the window is
+      // drawn only back to where the ship was at the window's start, so the trail shows the movement in that time.
+      const solid=penOf(tr), pred=penOf(predTrail), tw=t-S.trail; let k=p.seg;
+      const back=(j,from)=>{   // hop j (fix j -> j+1), drawn backwards from position `from` ([lat,lon,waypoint]) to max(T[j], tw)
+        const g=T[j+1]-T[j], fs=T[j]>=tw||g<=0?0:(tw-T[j])/g, r=routeIdx(j);
+        if(r>=0){ const rg=routeGeom(r,j), e=fs>0?routeAt(rg,fs):null; penJump(pred,from[0],from[1]);
+          for(let w=from[2];w>(e?e[2]:-1);w--) penTo(pred,rg.pts[w][0],rg.pts[w][1]); if(e) penTo(pred,e[0],e[1]); return; }
+        if(fastHop(j)){ trailSkipped++; return; }
+        penJump(solid,from[0],from[1]);
+        if(fs>0){ const q=slerp(LAT[j],LON[j],LAT[j+1],LON[j+1],fs); penTo(solid,q[0],q[1]); } else penTo(solid,LAT[j],LON[j]); };
+      if(p.r>=0||p.f>0) back(k,[p.lat,p.lon,p.wk]);
+      while(k>START[i] && T[k]>tw){ const rg=routeIdx(k-1)>=0?routeGeom(routeIdx(k-1),k-1):null; back(k-1,[LAT[k],LON[k],rg?rg.pts.length-2:0]); k--; }
     }
   }
   if(S.trail>0){ sctx.lineWidth=1; sctx.globalAlpha=.35; CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; sctx.stroke(trails[c]); }); sctx.globalAlpha=1;
@@ -664,6 +690,7 @@ function drawSelected(){
     rec.push([LAT[k],LON[k]]);
     const r=k+1<START[i+1]?routeIdx(k):-1;
     if(r>=0){ preds.push(routeGeom(r,k).pts); rec.push(null); }
+    else if(k+1<START[i+1] && fastHop(k)) rec.push(null);       // conflicting fixes: dots, no line between them
   }
   const recPts=[]; let run=[];
   for(const p of rec){ if(p) run.push(p); else { recPts.push(...projPts(run),null); run=[]; } }
@@ -779,12 +806,22 @@ function svLoad(id){
   return new Promise((res,rej)=>{ SV.pend[id]=r=>prepWF(r).then(()=>{ SV.cache[id]=r; res(r); },rej);
     const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
 }
-function prepWF(r){   // grey PNG (level*8, 0 = no data) -> colour canvas, once per recording
+function wfImage(src,L,scale){   // grey PNG (level*scale, 0 = no data) -> colour canvas
   return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
-      const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,c.width,c.height), a=d.data, L=r.wf_levels;
+      const x=c.getContext('2d'); x.drawImage(im,0,0); const d=x.getImageData(0,0,c.width,c.height), a=d.data;
       const lut=[]; for(let k=0;k<=L;k++) lut.push(k===0?[34,38,48]:inferno((k-1)/(L-1)));
-      for(let i=0;i<a.length;i+=4){ const q=lut[Math.min(L,Math.round(a[i]/8))]; a[i]=q[0]; a[i+1]=q[1]; a[i+2]=q[2]; a[i+3]=255; }
-      x.putImageData(d,0,0); r.wfc=c; res(); }; im.onerror=()=>rej(new Error('waterfall image')); im.src=r.wf; });
+      for(let i=0;i<a.length;i+=4){ const q=lut[Math.min(L,Math.round(a[i]/scale))]; a[i]=q[0]; a[i+1]=q[1]; a[i+2]=q[2]; a[i+3]=255; }
+      x.putImageData(d,0,0); res(c); }; im.onerror=()=>rej(new Error('waterfall image')); im.src=src; });
+}
+function prepWF(r){ return wfImage(r.wf,r.wf_levels,8).then(c=>{ r.wfc=c; r.wfLo={c,rps:r.wf_rows_per_s,f0:r.wf_f0_mhz,f1:r.wf_f1_mhz,cols:r.wf_cols}; }); }
+// sharp waterfall (every bin, 4 rows a second), only fetched once the panel is popped out
+const SVHI={pend:{}};
+window.SURVEY_HI_LOADED=o=>{ const p=SVHI.pend[o.id]; if(p){ delete SVHI.pend[o.id]; p(o); } };
+function svLoadHi(r){
+  if(r.wfHi||r.hiLoading||!r.wf_hi) return; r.hiLoading=true; requestDraw();
+  SVHI.pend[r.id]=o=>wfImage(o.wf,o.wf_levels,o.wf_scale).then(c=>{ r.wfHi={c,rps:o.wf_rows_per_s,f0:o.wf_f0_mhz,f1:o.wf_f1_mhz,cols:o.wf_cols}; r.hiLoading=false; requestDraw(); },
+    ()=>{ r.hiLoading=false; r.hiFailed=true; requestDraw(); });
+  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
 }
 const svFmt=t=>{ const d=new Date(t*1000); return d.toUTCString().slice(5,16)+' '+d.toISOString().slice(11,16); };
 const svDur=n=>n>=90?Math.round(n/60)+' min':n+' s';
@@ -801,7 +838,8 @@ async function svPick(id){
   const row=svList.querySelector(`[data-id="${id}"]`); svList.querySelectorAll('.sv').forEach(x=>x.classList.toggle('sel',x===row));
   el('wfTitle').textContent='Loading survey…'; el('wf').classList.add('open'); el('wfRead').textContent='';
   let r; try{ r=await svLoad(id); }catch(err){ el('wfTitle').textContent='Could not load this survey'; el('wfRead').textContent=String(err.message||err); return; }
-  SV.cur=r; startShips();
+  if(!SV.prev) SV.prev={speed:S.speed, follow:S.follow, spin:S.spin};   // restored by Exit survey
+  SV.cur=r; startShips(); el('svExit').classList.add('on'); if(WFP.pop) svLoadHi(r);
   S.t=Math.max(0,r.t0-T0-10);                                   // a few seconds before the first spectrum
   S.speed=1; el('speed').value='1';                              // real time: the waterfall scrolls at 2 rows a second
   S.iss=true; el('iss').checked=true; S.spin=false; el('spin').checked=false;
@@ -812,7 +850,34 @@ async function svPick(id){
   if(isPhone()) setMenu(false);
   setPlaying(true); requestDraw();
 }
-el('wfClose').onclick=()=>{ SV.cur=null; el('wf').classList.remove('open'); svList.querySelectorAll('.sv').forEach(x=>x.classList.remove('sel')); requestDraw(); };
+function exitSurvey(){   // back to normal viewing: speed, Follow ISS and auto-rotate as before the survey, gap skipping on, waterfall closed
+  const p=SV.prev; SV.cur=null; SV.prev=null;
+  setWfPop(false); el('wf').classList.remove('open'); el('svExit').classList.remove('on');
+  svList.querySelectorAll('.sv').forEach(x=>x.classList.remove('sel'));
+  if(p){ S.speed=p.speed; el('speed').value=String(p.speed); S.follow=p.follow; el('follow').checked=p.follow; S.spin=p.spin&&!p.follow; el('spin').checked=S.spin; }
+  S.skip=true; el('skip').checked=true; requestDraw(); }
+el('wfClose').onclick=exitSurvey; el('svExit').onclick=exitSurvey;
+// ---- pop-out: a floating window to drag and resize (full screen on phones); ⧉ pops out, ⇲ docks
+const WFP={pop:false,x:null,y:null,w:560,h:470,span:60};
+function setWfPop(on){ const w=el('wf'); WFP.pop=on; w.classList.toggle('pop',on);
+  el('wfPop').textContent=on?'⇲':'⧉'; el('wfPop').title=on?'Dock the waterfall back beside the globe':'Pop out: a larger window you can move and resize, with a sharper waterfall';
+  el('wfPop').setAttribute('aria-label',on?'Dock the waterfall':'Pop out the waterfall');
+  if(on){ if(!isPhone()){ const st=el('stage').getBoundingClientRect(); WFP.w=Math.min(WFP.w,st.width-16); WFP.h=Math.min(WFP.h,st.height-16);
+      if(WFP.x==null){ WFP.x=Math.max(8,(st.width-WFP.w)/2); WFP.y=Math.max(8,(st.height-WFP.h)/2); } placeWf(); }
+    else { w.style.left=w.style.top=w.style.width=w.style.height=''; }
+    if(SV.cur) svLoadHi(SV.cur); }
+  else { w.style.left=w.style.top=w.style.width=w.style.height=''; }
+  requestDraw(); }
+function placeWf(){ const w=el('wf'), st=el('stage'); WFP.x=Math.max(0,Math.min(WFP.x,st.clientWidth-80)); WFP.y=Math.max(0,Math.min(WFP.y,st.clientHeight-40));
+  w.style.left=WFP.x+'px'; w.style.top=WFP.y+'px'; w.style.width=WFP.w+'px'; w.style.height=WFP.h+'px'; }
+el('wfPop').onclick=()=>setWfPop(!WFP.pop);
+el('wfSpan').onchange=e=>{ WFP.span=+e.target.value; requestDraw(); };
+{ const hd=el('wfHead'); let drag=null;
+  hd.addEventListener('pointerdown',e=>{ if(!WFP.pop||isPhone()||e.target.closest('button')) return; drag={id:e.pointerId,x:e.clientX-WFP.x,y:e.clientY-WFP.y}; hd.setPointerCapture(e.pointerId); e.preventDefault(); });
+  hd.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; WFP.x=e.clientX-drag.x; WFP.y=e.clientY-drag.y; placeWf(); });
+  const end=e=>{ if(drag&&e.pointerId===drag.id) drag=null; }; hd.addEventListener('pointerup',end); hd.addEventListener('pointercancel',end);
+  hd.addEventListener('dblclick',e=>{ if(!e.target.closest('button')) setWfPop(!WFP.pop); }); }
+new ResizeObserver(()=>{ const w=el('wf'); if(WFP.pop&&!isPhone()&&w.classList.contains('open')){ WFP.w=w.offsetWidth; WFP.h=w.offsetHeight; } requestDraw(); }).observe(el('wf'));
 // ---------- GLASS Data Log: positions with no ship ID (own file, loaded on demand) and the virtual-radio filter
 const VRCOL=['#ff6b6b','#ffa94d','#ffd43b','#a9e34b','#38d9a9','#4dabf7','#9775fa','#f783ac'], vrOn=VRCOL.map(()=>true);
 const UN={d:null,loading:false};
@@ -871,23 +936,35 @@ function drawWF(){
   const cw=wfc.clientWidth, ch=wfc.clientHeight, dpr=window.devicePixelRatio||1;
   if(wfc.width!==Math.round(cw*dpr)||wfc.height!==Math.round(ch*dpr)){ wfc.width=Math.round(cw*dpr); wfc.height=Math.round(ch*dpr); }
   const ctx=wctx; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#0b1220'; ctx.fillRect(0,0,cw,ch);
-  const top=13, bot=13, kh=6, ph=ch-top-bot-kh-2, u=T0+S.t, rps=r.wf_rows_per_s, rowNow=(u-r.t0)*rps, N=WF_SPAN*rps, ppr=ph/N;
-  // waterfall: newest at the top, the last WF_SPAN seconds below it
-  const y0=Math.max(0,rowNow-N), y1=Math.min(r.wfc.height,rowNow);
-  if(y1>y0){ ctx.save(); ctx.translate(0,top+ph); ctx.scale(1,-1);
-    ctx.imageSmoothingEnabled=false; ctx.drawImage(r.wfc,0,y0,r.wfc.width,y1-y0,0,(y0-(rowNow-N))*ppr,cw,(y1-y0)*ppr); ctx.restore(); }
+  const pop=WFP.pop, img=(pop&&r.wfHi)||r.wfLo, span=pop?WFP.span:WF_SPAN, axL=pop?34:0;   // popped: sharp image, chosen span, time axis
+  const top=pop?15:13, bot=pop?16:13, kh=6, ph=ch-top-bot-kh-2, u=T0+S.t, rps=img.rps, rowNow=(u-r.t0)*rps, N=span*rps, ppr=ph/N, pw=cw-axL;
+  if(pop) el('wfRes').textContent=r.wfHi?`· sharp: ${img.cols} bins × ${rps} rows/s`:r.hiLoading?'· loading sharp view…':r.hiFailed?'· sharp view unavailable':'';
+  // waterfall: newest at the top, the last `span` seconds below it
+  const y0=Math.max(0,rowNow-N), y1=Math.min(img.c.height,rowNow);
+  if(y1>y0){ ctx.save(); ctx.translate(axL,top+ph); ctx.scale(1,-1);
+    ctx.imageSmoothingEnabled=img.cols>pw*dpr*1.2||(y1-y0)>(y1-y0)*ppr*dpr*1.2;   // smooth only when shrinking the image
+    ctx.drawImage(img.c,0,y0,img.c.width,y1-y0,0,(y0-(rowNow-N))*ppr,pw,(y1-y0)*ppr); ctx.restore(); }
   else { ctx.fillStyle='#8a9ab8'; ctx.font='11px system-ui'; ctx.textAlign='center';
-    ctx.fillText(rowNow<0?`starts in ${Math.ceil(-rowNow/rps)} s`:'recording ended',cw/2,top+ph/2); ctx.textAlign='start'; }
+    ctx.fillText(rowNow<0?`starts in ${Math.ceil(-rowNow/rps)} s`:'recording ended',axL+pw/2,top+ph/2); ctx.textAlign='start'; }
+  const fx=f=>axL+(f-img.f0)/(img.f1-img.f0)*pw;
+  if(pop){   // time axis (seconds before now) and frequency grid
+    const st=span<=30?5:span<=60?10:span<=120?20:60; ctx.font='10px system-ui'; ctx.textAlign='right'; ctx.lineWidth=1;
+    for(let a=st;a<span;a+=st){ const y=top+a/span*ph; ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.beginPath(); ctx.moveTo(axL,Math.round(y)+.5); ctx.lineTo(cw,Math.round(y)+.5); ctx.stroke(); ctx.fillStyle='#8a9ab8'; ctx.fillText(`−${a} s`,axL-4,y+3); }
+    const fspan=(img.f1-img.f0)*1000, fs=[5,10,20,25,50,100,200,250,500,1000].find(v=>pw/(fspan/v)>=70)||1000, fst=fs/1000;
+    ctx.textAlign='center'; for(let f=Math.ceil(img.f0/fst)*fst; f<img.f1; f+=fst){ const x=fx(f); if(x<axL+45||x>cw-85) continue;
+      ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.beginPath(); ctx.moveTo(Math.round(x)+.5,top); ctx.lineTo(Math.round(x)+.5,top+ph); ctx.stroke();
+      ctx.fillStyle='#8a9ab8'; ctx.fillText(f.toFixed(3),x,ch-kh-4); }
+    ctx.textAlign='start'; }
   // AIS channel markers (4 kHz above nominal, where this payload's peaks sit) and the frequency axis
-  const fx=f=>(f-r.wf_f0_mhz)/(r.wf_f1_mhz-r.wf_f0_mhz)*cw;
   ctx.font='600 10px system-ui'; ctx.textAlign='center';
   if(r.ais) for(const [nm,f] of [['A',161.979],['B',162.029]]){ const x=fx(f); ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,top+5); ctx.moveTo(x,top+ph-5); ctx.lineTo(x,top+ph); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#fff'; ctx.fillText(nm,x,top-3); }
   ctx.font='9.5px system-ui'; ctx.fillStyle='#8a9ab8';
-  ctx.textAlign='left'; ctx.fillText(r.wf_f0_mhz.toFixed(3),1,ch-kh-4); ctx.textAlign='right'; ctx.fillText(r.wf_f1_mhz.toFixed(3)+' MHz',cw-1,ch-kh-4);
-  ctx.textAlign='left'; ctx.fillText('now',2,top-3); ctx.textAlign='right'; ctx.fillText(`−${WF_SPAN} s`,cw-2,top-3); ctx.textAlign='start';
-  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,top+.5); ctx.lineTo(cw,top+.5); ctx.stroke();
+  ctx.textAlign='left'; ctx.fillText(img.f0.toFixed(3),axL+1,ch-kh-4); ctx.textAlign='right'; ctx.fillText(img.f1.toFixed(3)+' MHz',cw-1,ch-kh-4);
+  ctx.textAlign=pop?'right':'left'; ctx.fillText('now',pop?axL-4:2,top-3+(pop?6:0)); ctx.textAlign='right'; if(!pop) ctx.fillText(`−${span} s`,cw-2,top-3); else ctx.fillText(`−${span} s`,axL-4,top+ph+3); ctx.textAlign='start';
+  ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(axL,top+.5); ctx.lineTo(cw,top+.5); ctx.stroke();
   // colour key: floor-6 dB ... floor+30 dB
-  for(let i=0;i<cw;i++){ const c=inferno(i/(cw-1)); ctx.fillStyle=`rgb(${c.map(Math.round).join(',')})`; ctx.fillRect(i,ch-kh,1,kh); }
+  for(let i=0;i<pw;i++){ const c=inferno(i/(pw-1)); ctx.fillStyle=`rgb(${c.map(Math.round).join(',')})`; ctx.fillRect(axL+i,ch-kh,1,kh); }
+  if(pop){ ctx.font='9.5px system-ui'; ctx.fillStyle='#8a9ab8'; ctx.textAlign='right'; ctx.fillText(`${r.wf_lo_db} dB`,axL-4,ch-1); ctx.textAlign='start'; }
   // read-out for the current second
   const k=Math.floor(u-r.t0); let txt;
   if(k<0) txt=`Starts in ${-k} s · ${svDur(r.seconds)} · ${svBand(r)}`;
@@ -947,6 +1024,12 @@ function shipHTML(i,j,interp,noName,pred){
 const info=el('info'); let infoFor=-1, infoLiveKey='';
 function selectShip(i){ S.selected=i; infoFor=-1; requestDraw(); }
 function closeInfo(){ S.selected=-1; infoFor=-1; info.style.display='none'; requestDraw(); }
+// ShipSpotting photo-gallery search for the clicked ship: by IMO where known, otherwise by MMSI (ship MMSIs only).
+// Just a link, opened in a new tab; nothing is fetched from the site. (Query format: change SS_URL if it moves.)
+const SS_URL={imo:'https://www.shipspotting.com/photos/gallery?imo=', mmsi:'https://www.shipspotting.com/photos/gallery?mmsi='};
+function shipSpottingLink(s){
+  const imo=s[3]?'':s[5], mm=+s[0],   /* split tracks of shared/default MMSIs: their static data mixes ships */ href=imo?SS_URL.imo+encodeURIComponent(imo):(mm>=201000000&&mm<=775999999?SS_URL.mmsi+mm:'');
+  return href?`<a class="sslink" href="${href}" target="_blank" rel="noopener noreferrer" title="Opens ShipSpotting in a new tab, searched by ${imo?'IMO '+esc(imo):'MMSI '+mm}">Photos on ShipSpotting ↗</a>`:''; }
 function showInfo(i,p){
   if(infoFor!==i){
     const s=SHIPS[i], n=START[i+1]-START[i];
@@ -955,6 +1038,7 @@ function showInfo(i,p){
     info.innerHTML=`<div class="ihead"><h4>${nm}</h4><button class="ib" data-act="min" title="Minimize (keep the track on the map)" aria-label="Minimize">▾</button></div>`+
      `<div class="ibody"><div id="infoLive"></div>`+
      `<span class="k">Fixes in viewer</span> ${n.toLocaleString()} · ${stamp(TMIN[i]).slice(4,15)} → ${stamp(TMAX[i]).slice(4,15)}`+
+     (shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+
      `<div style="margin-top:6px"><button data-act="first">Jump to first fix</button> <button data-act="close">Close</button></div></div>`+
      `<div class="ibar" data-act="restore" title="Show ship details" role="button" aria-label="Show details for ${nm}"><span class="dot" style="background:${catColor[s[2]]||'#ccc'}"></span><b>${nm}</b><span class="k">tap for details</span><button class="ib" data-act="close" title="Close" aria-label="Close">✕</button></div>`;
     info.style.display='block'; info.classList.toggle('min',S.infoMin); infoFor=i; infoLiveKey='';
@@ -968,7 +1052,7 @@ info.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b
   else if(b.dataset.act==='min') setInfoMin(true);
   else if(b.dataset.act==='restore') setInfoMin(false);
   else if(b.dataset.act==='first'){ S.t=TMIN[i]; centerOn(LON[START[i]],LAT[START[i]]); requestDraw(); } });
-for(const o of [info, el('leftcol'), el('zoombox'), el('attrib'), el('layerBtn'), el('wf')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
+for(const o of [info, el('leftcol'), el('zoombox'), el('attrib'), el('layerBtn'), el('wf'), el('svExit')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
 
 // ---------- ship search (name, MMSI, IMO, call sign)
 const qIn=el('q'), resBox=el('results'); let hits=[], hitSel=-1, qTimer=0;
