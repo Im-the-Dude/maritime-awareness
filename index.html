@@ -56,8 +56,24 @@
   #svList .sv:hover{background:#1c2a45} #svList .sv.sel{background:#21365c;outline:1px solid #4fb3ff}
   #svList .sv .m{color:var(--muted);font-size:11px} #svList .sv .lv{float:right;font-size:11px;font-variant-numeric:tabular-nums}
   #svList .sv .bl{color:#e7b65a}
-  #svList .sv .st{display:none;color:var(--text);font-size:11px;margin-top:3px;line-height:1.35;opacity:.9} #svList .sv.sel .st{display:block}
-  #wfStory{color:var(--muted);margin:2px 0 3px;font-size:11px;line-height:1.35} #wfStory summary{cursor:pointer;color:var(--text)} #wfStory p{margin:3px 0 0;max-height:9em;overflow-y:auto} #svNote{color:var(--muted);font-size:11px;margin-top:5px}
+  #svList .sv .stl{display:none;margin-top:4px;font-size:12px;color:#7cc4ff;cursor:pointer} #svList .sv.sel .stl{display:inline-block} #svList .sv .stl:hover{text-decoration:underline}
+  #wfStoryBtn{flex:none;height:22px;padding:0 7px;margin:-2px 2px 0 0;font-size:11.5px;line-height:1}
+  /* survey story: a tall panel beside the left column on computers (vessel-type bar down to the control bar), full screen on phones */
+  #storyPanel{position:absolute;left:272px;top:12px;bottom:12px;width:min(480px,calc(100% - 290px));z-index:6;display:none;flex-direction:column;
+    background:rgba(12,19,34,.96);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:12px 14px 12px 16px;box-sizing:border-box}
+  #storyPanel.open{display:flex}
+  #spHead{display:flex;align-items:flex-start;gap:8px;flex:none} #spTitle{flex:1;min-width:0;font-size:15px;line-height:1.3}
+  #spClose{flex:none;width:30px;height:28px;padding:0;font-size:15px;line-height:1}
+  #spMeta{flex:none;color:var(--muted);font-size:12.5px;margin:5px 0 4px;line-height:1.4}
+  #spBody{flex:1;min-height:0;overflow-y:auto;font-size:14px;line-height:1.5;color:var(--text);padding-right:4px}
+  #spBody h4{margin:12px 0 3px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  #spBody .spImg{float:right;width:38%;margin:0 0 6px 12px} #spBody .spImg img{display:block;width:100%;border-radius:4px;border:1px solid var(--line)}
+  html.phone #spBody .spImg{float:none;width:auto;margin:4px 0 8px} html.phone #spBody .spImg img{width:auto;max-width:100%;max-height:52vh} #spBody figcaption{font-size:.85em;color:var(--muted);margin-top:3px}
+  #spBody a.spAn,#svList a.anl{color:#7cc4ff;font-weight:600} #svList a.anl{font-size:12px;display:inline-block;margin-top:3px;text-decoration:none} #svList a.anl:hover{text-decoration:underline}
+  #spBody p{margin:0 0 6px} #spBody .key{background:rgba(231,182,90,.12);border-left:3px solid #e7b65a;padding:7px 9px;border-radius:4px}
+  html.phone #storyPanel{position:fixed;inset:0;width:auto;border-radius:0;border:0;z-index:300;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+  html.phone #spTitle{font-size:17px} html.phone #spClose{width:44px;height:40px;font-size:20px} html.phone #spBody{font-size:16px} html.phone #spMeta{font-size:14px}
+  #svNote{color:var(--muted);font-size:11px;margin-top:5px}
   #wf{position:absolute;right:12px;top:140px;width:250px;z-index:5;display:none;background:rgba(12,19,34,.94);border:1px solid var(--line);border-radius:8px;padding:7px 8px 8px;font-size:11.5px}
   #wf.open{display:block} #wfHead{display:flex;align-items:flex-start;gap:6px} #wfHead b{flex:1;min-width:0;font-size:12px;line-height:1.25}
   #info a.sslink{color:var(--accent);text-decoration:none} #info a.sslink:hover{text-decoration:underline}
@@ -127,6 +143,7 @@
     header{padding:6px 10px;gap:6px}
     header h1{font-size:13px} header .sub{font-size:10.5px}
     #timecode{font-size:16px;margin-left:0}
+    #storyPanel{left:216px;top:8px;bottom:8px;width:calc(100% - 226px)}
     #leftcol{left:8px;top:8px;width:200px;gap:6px;max-height:calc(100% - 16px)} #legend,#search{padding:6px 8px;font-size:11.5px}
     #zoombox{right:8px;top:8px} #zoombox button{width:38px;height:38px}
     #layerBtn{right:52px;top:8px;width:56px;height:56px}
@@ -160,6 +177,18 @@
   #lnList .cp{padding:2px 5px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:6px} #lnList .cp:hover{background:#1c2a45}
   #lnList .m{color:var(--muted);font-size:10.5px}
   #lnNote{color:var(--muted);font-size:10.5px;line-height:1.35} #lnNote a{color:var(--accent)}
+  #eez{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #eez.collapsed{flex:none} #eez h3{cursor:pointer;user-select:none;margin:0;flex:none} #eez.collapsed #ezBody{display:none}
+  #ezBody{margin-top:6px;font-size:12px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0}
+  #ezFind{width:100%;background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:3px 6px;font:inherit}
+  #ezTools{display:flex;gap:10px;align-items:baseline;color:var(--muted)} #ezTools a{color:var(--accent);cursor:pointer}
+  #ezList{flex:none;display:flex;flex-direction:column;gap:0;max-height:24vh;min-height:64px;overflow-y:auto;border:1px solid var(--line);border-radius:5px;padding:2px}
+  #ezList .er{display:flex;align-items:center;gap:5px;padding:1px 4px;border-radius:4px} #ezList .er:hover{background:#1c2a45}
+  #ezList .er input{margin:0} #ezList .er .nm{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #ezList .er .m{color:var(--muted);font-size:10.5px} #ezList .er a{color:var(--accent);cursor:pointer;font-size:10.5px}
+  #ezCount{color:#9fe0ff} #ezCount:empty{display:none} #ezNote{color:var(--muted);font-size:10.5px;line-height:1.35} #ezNote a{color:var(--accent)}
+  html.phone #menuBody #eez{background:#0f1729;backdrop-filter:none;font-size:13px}
+  html.phone #ezList{max-height:34vh} html.phone #ezList .er{padding:4px}
   #insBtn{position:absolute;top:82px;right:54px;width:62px;padding:5px 0;font-size:11.5px;font-weight:600;z-index:4;border-radius:7px;background:rgba(18,27,46,.9)}
   #insBtn.on{background:var(--accent);color:#04121f;border-color:var(--accent)}
   #insPanel{position:absolute;right:124px;top:12px;width:350px;max-height:min(calc(100% - 24px),max(62%,420px));z-index:7;display:none;flex-direction:column;background:rgba(14,21,38,.96);border:1px solid var(--line);border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.5);font-size:12px}
@@ -245,6 +274,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <canvas id="base"></canvas>
     <canvas id="ships"></canvas>
     <canvas id="issc"></canvas>
+    <div id="storyPanel" role="dialog" aria-modal="false" aria-labelledby="spTitle"><div id="spHead"><b id="spTitle"></b><button id="spClose" title="Close the story" aria-label="Close the story">✕</button></div><div id="spMeta"></div><div id="spBody"></div></div>
     <div id="leftcol">
       <div id="legend"><h3 id="legendHead">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll">show all</a><a id="catNone">hide all</a></div><div id="legendItems"></div><div id="stats"></div></div>
       <div id="search"><input id="q" type="search" placeholder="Find ship: name, MMSI, IMO, call sign" autocomplete="off" spellcheck="false" aria-label="Find a ship by name, MMSI, IMO number or call sign"><div id="results"></div></div>
@@ -262,6 +292,14 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
         <div class="lnSub">Chokepoints <span style="color:var(--muted)">· click to fly there</span></div><div id="lnList"></div>
         <div id="lnNote">Lanes: Benden, P. (2022), <i>Global Shipping Lanes</i>, <a href="https://doi.org/10.5281/zenodo.6361763" target="_blank" rel="noopener">doi:10.5281/zenodo.6361763</a>, from the CIA <i>Map of the World's Oceans</i> (2012); CC BY 4.0. Chokepoints: <a href="https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints" target="_blank" rel="noopener">U.S. EIA</a> and IMO traffic separation schemes. <a href="key.html#lanes" target="_blank" rel="noopener">What these mean</a></div>
       </div></div>
+      <div id="eez" class="collapsed"><h3 id="ezHead">EEZ boundaries <span id="ezArrow">▸</span></h3><div id="ezBody">
+        <label title="Exclusive economic zones: the sea out to 200 nautical miles from a country's coast, where it has rights over fishing, oil, gas and other resources"><input type="checkbox" id="ezOn"> Show EEZs <span id="ezState" style="color:var(--muted)"></span></label>
+        <label title="Ships outside the EEZs that are switched on below are greyed out, and the ship counts in the legend count only the ships inside them"><input type="checkbox" id="ezHl"> Highlight ships inside the EEZs shown</label><div id="ezCount"></div>
+        <input id="ezFind" type="search" placeholder="Find a country…" aria-label="Find a country's EEZ">
+        <div id="ezTools"><span id="ezSel"></span><a id="ezAllOn">all</a><a id="ezAllOff">none</a></div>
+        <div id="ezList"></div>
+        <div id="ezNote">EEZs: Flanders Marine Institute (2023), <i>Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM)</i>, version 12, <a href="https://www.marineregions.org/" target="_blank" rel="noopener">marineregions.org</a>, <a href="https://doi.org/10.14284/632" target="_blank" rel="noopener">doi:10.14284/632</a>; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Simplified for display (about 5 km detail). Boundaries have no legal value. <a href="key.html#eez" target="_blank" rel="noopener">What these mean</a></div>
+      </div></div>
     </div>
     <button id="layerBtn" title="Switch to satellite imagery" aria-label="Switch map style"><span id="layerThumb"></span><span class="lbl" id="layerLbl">Satellite</span></button>
     <div id="zoombox">
@@ -276,7 +314,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div id="tip"></div>
     <div id="info"></div>
     <div id="loadNote"></div>
-    <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><details id="wfStory" hidden><summary>About this recording</summary><p></p></details><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
+    <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfStoryBtn" hidden title="Read this recording's story">Story</button><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
     <button id="svExit" title="Leave the survey: restores playback speed, Follow ISS and gap skipping, and closes the waterfall">⏏ Exit survey</button>
     <button id="insBtn" title="Insights: findings mined from the data (dark ships, signal clashes, busiest lanes)" aria-label="Insights">Insights</button>
     <div id="insPanel" role="dialog" aria-label="Insights"><div id="insHead"><b>Insights</b><div id="insTabs"><button data-t="dark" class="on">Dark ships</button><button data-t="clash">Signal clashes</button><button data-t="lanes">Busiest lanes</button></div><button id="insMin" class="ib" title="Shrink the panel">▾</button><button class="x" id="insClose" aria-label="Close insights">✕</button></div><div id="insBody"></div></div>
@@ -568,7 +606,7 @@ function drawBase(){
     bctx.beginPath(); path(grat); bctx.strokeStyle='rgba(255,255,255,.10)'; bctx.lineWidth=.6; bctx.stroke();
     bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(255,255,255,.22)'; bctx.lineWidth=.5; bctx.stroke();
     bctx.beginPath(); path(sphere); bctx.strokeStyle='rgba(120,170,255,.45)'; bctx.lineWidth=1.2; bctx.stroke();
-    drawInsights(bctx); drawLanes(bctx);
+    drawInsights(bctx); drawEEZ(bctx); drawLanes(bctx);
     baseDirty=false; return;
   }
   bctx.beginPath(); path(sphere); bctx.fillStyle='#0f2240'; bctx.fill();
@@ -576,7 +614,7 @@ function drawBase(){
   bctx.beginPath(); lpath(land); bctx.fillStyle='#24344f'; bctx.fill(); bctx.strokeStyle='#3b5276'; bctx.lineWidth=.6; bctx.stroke();
   bctx.beginPath(); lpath(borders); bctx.strokeStyle='rgba(140,165,205,.25)'; bctx.lineWidth=.5; bctx.stroke();
   bctx.beginPath(); path(sphere); bctx.strokeStyle='#36507a'; bctx.lineWidth=1; bctx.stroke();
-  drawInsights(bctx); drawLanes(bctx);
+  drawInsights(bctx); drawEEZ(bctx); drawLanes(bctx);
   baseDirty=false;
 }
 
@@ -695,6 +733,7 @@ function drawShips(){
   const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6;
   const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>Array.from({length:TRB},()=>new Path2D()));
   drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(); trailSkipped=0;
+  const ezh=typeof EZ!=='undefined'&&EZ.on&&EZ.hl&&!!EZ.d; const outside=new Path2D(); let nOut=0;
   for(let i=0;i<NS;i++){
     const c=SHIPS[i][2]; if(!catOn[c]){ PRES[i]=0; continue; }
     const p=shipPos(i,t); if(!p){ PRES[i]=0; continue; }
@@ -703,6 +742,7 @@ function drawShips(){
     if(!visible(p.lon,p.lat)) continue;
     const xy=projection([p.lon,p.lat]); if(!xy) continue;
     const x=xy[0], y=xy[1]; if(x<-20||y<-20||x>W+20||y>H+20) continue;
+    if(ezh && !ezShipIn(i,p.lat,p.lon)){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); drawn.push([x,y,i,p.j,p.interp,p.pred]); nOut++; continue; }
     counts[c]++; total++;
     const ho=S.hollow && p.interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE;
     const fd=fa<1, tk=fd?new Path2D():ticks[c], tr=fd?Array.from({length:TRB},()=>new Path2D()):trails[c];   // fading ships get their own tick/trail paths
@@ -731,6 +771,7 @@ function drawShips(){
       while(k>START[i] && T[k]>tw){ const rg=routeIdx(k-1)>=0?routeGeom(routeIdx(k-1),k-1):null; back(k-1,[LAT[k],LON[k],rg?rg.pts.length-2:0]); k--; }
     }
   }
+  if(nOut){ sctx.fillStyle='rgba(150,160,180,.28)'; sctx.fill(outside); }
   if(S.trail>0){ sctx.lineWidth=1; CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; trails[c].forEach((pp,b)=>{ sctx.globalAlpha=TRA[b]; sctx.stroke(pp); }); }); sctx.globalAlpha=1;
     sctx.globalAlpha=.6; sctx.strokeStyle=PRED; sctx.lineWidth=1.1; sctx.setLineDash([1.5,3]); sctx.stroke(predTrail); sctx.setLineDash([]); sctx.globalAlpha=1; }
   sctx.strokeStyle=PRED; sctx.lineWidth=1.2; sctx.stroke(predRing);
@@ -750,6 +791,8 @@ function drawShips(){
   drawSurveyRibbon();                      // on top of the ships: it is the focus while a survey plays
   if(S.selected>=0) drawSelected();
   updateLegend(counts,total);
+  if(ezh){ const t=`${total.toLocaleString()} ships inside, ${nOut.toLocaleString()} outside (on screen)`; if(el('ezCount').textContent!==t) el('ezCount').textContent=t; }
+  else if(el('ezCount').textContent) el('ezCount').textContent='';
 }
 // Screen-space polylines are clipped to the viewport before stroking: at deep zoom their off-screen
 // parts can be millions of pixels long, and dashing them would stall the browser.
@@ -1045,12 +1088,40 @@ function svLevelTxt(r){ if(r.blank_pct>=50) return `<span class="bl">blank ${Mat
 const svList=el('svList');
 // line 2: the geographic area under the ISS ground track; the original name, folder, length and band are in the tooltip
 const svRange=r=>{ const f=v=>(+v.toFixed(3)).toString(); return `${f(r.f0_mhz)}–${f(r.f1_mhz)} MHz`; };   // band the recording covers
-const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`+(r.story?`\n\n${r.story}`:'');
-svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<div class="st">${esc(r.story)}</div>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
+const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`;
+svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl" data-story="${r.id}" role="button">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 function setSurveys(open){ el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
-svList.addEventListener('click',e=>{ const d=e.target.closest('.sv'); if(d) svPick(d.dataset.id); });
+svList.addEventListener('click',e=>{ if(e.target.closest('.anl')){ e.stopPropagation(); return; } const a=e.target.closest('.stl'); if(a){ e.stopPropagation(); storyOpen(a.dataset.story); return; }
+  const d=e.target.closest('.sv'); if(d) svPick(d.dataset.id); });
+// ---------- survey story panel: the story split into short sections (intro, AIS channels, interference, keyed signal)
+function storySections(t){
+  const ss=String(t||'').split(/(?<=[.)])\s+(?=[A-Z0-9])/), g={intro:[],ais:[],intf:[],key:[]};
+  for(const x of ss){ const k=/keyed|CubeSat|clearest in capture|identification|Morse|on\/off pattern/i.test(x)?'key':/AIS channel|Channels? [AB]|bursts from many|busier of the two|tone sat on channel|No AIS here|repeaters/i.test(x)?'ais':/steady carrier|band was busy|Outside the AIS/i.test(x)?'intf':'intro'; g[k].push(x); }
+  return g; }
+function storyOpen(id){
+  const r=SURV.find(x=>x.id===id)||(SV.cur&&SV.cur.id===id?SV.cur:null); if(!r||!r.story) return;
+  const g=storySections(r.story), P=a=>a.length?`<p>${esc(a.join(' '))}</p>`:'';
+  el('spTitle').textContent=`${svFmt(r.t0)} UTC · ${r.area||r.label}`;
+  el('spMeta').textContent=`${svRange(r)} · ${svDur(r.seconds)} · original name: ${r.label}`;
+  el('spBody').innerHTML=P(g.intro)+(g.ais.length?'<h4>AIS channels</h4>'+P(g.ais):'')+(g.intf.length?'<h4>Interference</h4>'+P(g.intf):'')
+    +(g.key.length||r.story_img?`<h4>Keyed signal</h4>`+(r.story_img?`<figure class="spImg"><a href="${esc(r.story_img.src)}" target="_blank" rel="noopener" title="Open the picture full size"><img src="${esc(r.story_img.src)}" alt="${esc(r.story_img.alt||'')}"></a><figcaption>${esc(r.story_img.caption||'')}</figcaption></figure>`:'')+(g.key.length?`<p class="key">${esc(g.key.join(' '))}</p>`:'')+'<div style="clear:both"></div>':'')
+    +(r.analysis?`<h4>Detailed analysis</h4><p>${esc(r.analysis.text.replace(/^Detailed analysis:\s*/,'').replace(/^./,c=>c.toUpperCase()))}</p><p><a class="spAn" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a></p>`:'');
+  el('spBody').querySelectorAll('img').forEach(im=>{ if(!im.complete) im.onload=storyFit; });
+  el('spBody').scrollTop=0; el('storyPanel').classList.add('open'); el('storyPanel').dataset.id=id; storyFit();
+  if(isPhone()) el('spClose').focus(); }
+function storyFit(){   // computers: widen the panel (up to 720 px, as room allows), then shrink the text a little (to 12 px), until the whole story shows without scrolling
+  const p=el('storyPanel'), b=el('spBody'); p.style.width=''; b.style.fontSize=''; if(isPhone()) return;
+  const room=p.parentNode.clientWidth-p.offsetLeft-20;
+  for(let w=p.offsetWidth+80; w<=Math.min(720,room) && b.scrollHeight>b.clientHeight+1; w+=80) p.style.width=w+'px';
+  for(let f=14; f>=12 && b.scrollHeight>b.clientHeight+1; f-=0.5) b.style.fontSize=f+'px';
+  const fig=b.querySelector('.spImg'); if(fig){ fig.style.width=''; for(let fw=34; fw>=20 && b.scrollHeight>b.clientHeight+1; fw-=2) fig.style.width=fw+'%'; } }   // then a smaller picture
+window.addEventListener('resize',()=>{ if(el('storyPanel').classList.contains('open')) storyFit(); });
+function storyClose(){ el('storyPanel').classList.remove('open'); }
+el('spClose').onclick=storyClose;
+el('wfStoryBtn').onclick=()=>{ if(SV.cur) storyOpen(SV.cur.id); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && el('storyPanel').classList.contains('open')){ storyClose(); e.stopPropagation(); } },true);
 async function svPick(id){
   const row=svList.querySelector(`[data-id="${id}"]`); svList.querySelectorAll('.sv').forEach(x=>x.classList.toggle('sel',x===row));
   el('wfTitle').textContent='Loading survey…'; el('wf').classList.add('open'); el('wfRead').textContent='';
@@ -1064,13 +1135,14 @@ async function svPick(id){
   if(S.proj==='globe' && S.scale<2.5){ S.scale=2.5; makeProjection(); }
   centerOn(r.lon[0],r.lat[0]); baseDirty=true;
   el('wfTitle').textContent=`${svFmt(r.t0)} UTC · ${r.area||r.label} · ${svDur(r.seconds)}`; el('wfTitle').title=svTip(r);
-  { const st=el('wfStory'), story=r.story||(SURV.find(x=>x.id===r.id)||{}).story; st.hidden=!story; st.querySelector('p').textContent=story||''; }
+  { const story=r.story||(SURV.find(x=>x.id===id)||{}).story; el('wfStoryBtn').hidden=!story;
+    if(story && !isPhone()) storyOpen(id); else storyClose(); }   // computers: the story opens beside the globe; phones: tap Story
   if(isPhone()) setMenu(false);
   setPlaying(true); requestDraw();
 }
 function exitSurvey(){   // back to normal viewing: speed, Follow ISS and auto-rotate as before the survey, gap skipping on, waterfall closed
   const p=SV.prev; SV.cur=null; SV.prev=null;
-  setWfPop(false); el('wf').classList.remove('open'); el('svExit').classList.remove('on');
+  setWfPop(false); el('wf').classList.remove('open'); el('svExit').classList.remove('on'); storyClose();
   svList.querySelectorAll('.sv').forEach(x=>x.classList.remove('sel'));
   if(p){ S.speed=p.speed; el('speed').value=String(p.speed); S.follow=p.follow; el('follow').checked=p.follow; S.spin=p.spin&&!p.follow; el('spin').checked=S.spin; }
   S.skip=true; el('skip').checked=true; requestDraw(); }
@@ -1200,12 +1272,12 @@ el('legendHead').onclick=()=>setLegend(el('legend').classList.contains('collapse
 if(window.innerWidth<=700 && !isPhone()) setLegend(false);
 // ---------- phone layout: slim header with an (?) button, one bottom bar, filters/search/options in a ☰ sheet
 function isPhone(){ return document.documentElement.classList.contains('phone'); }
-const homes={}; for(const id of ['legend','search','surveys','dlog','lanes','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
+const homes={}; for(const id of ['legend','search','surveys','dlog','lanes','eez','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
   if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to rotate or pan · pinch or +/− to zoom · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
-  for(const id of ['legend','search','surveys','dlog','lanes','optsRow']){ const n=el(id);
+  for(const id of ['legend','search','surveys','dlog','lanes','eez','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
   if(ph){ setLegend(true); setSurveys(true); setDlog(true); } else { setMenu(false); setAbout(false); }
   if(INS.d){ insPrep(); if(INS.open) insRender(); }
@@ -1271,7 +1343,7 @@ info.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b
   else if(b.dataset.act==='min') setInfoMin(true);
   else if(b.dataset.act==='restore') setInfoMin(false);
   else if(b.dataset.act==='first'){ S.t=TMIN[i]; centerOn(LON[START[i]],LAT[START[i]]); requestDraw(); } });
-for(const o of [info, el('leftcol'), el('zoombox'), el('attrib'), el('layerBtn'), el('wf'), el('svExit')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
+for(const o of [info, el('leftcol'), el('zoombox'), el('attrib'), el('layerBtn'), el('wf'), el('svExit'), el('storyPanel')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
 
 // ---------- ship search (name, MMSI, IMO, call sign)
 const qIn=el('q'), resBox=el('results'); let hits=[], hitSel=-1, qTimer=0;
@@ -1666,6 +1738,68 @@ function drawLanes(ctx){ if(!LN||!LN.on||!LN.d) return;
   for(const c of ['Minor','Middle','Major']){ if(!LN.cls[c]) continue; const s=LNSTYLE[c];
     ctx.beginPath(); path(LN.geo[c]); ctx.strokeStyle=s.c; ctx.lineWidth=s.w; ctx.setLineDash(s.dash||[]); ctx.stroke(); }
   ctx.setLineDash([]); }
+
+// ----- EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabase, EEZ v12 (CC BY 4.0,
+// doi:10.14284/632), simplified by scripts/build_eez.py. Loaded only when the menu is first used.
+var EZ={on:false,hl:false,loading:false,d:null,sel:null,geo:null,find:''};
+function ezDecode(g){   // Int16 lat/lon pairs in 1/100 degree; 32767 ends a ring, 32766 ends a polygon
+  const a=b64arr(g,Int16Array), polys=[]; let poly=[], ring=[];
+  for(let k=0;k+1<a.length;k+=2){ const la=a[k];
+    if(la===32767){ if(ring.length>3) poly.push(ring); ring=[]; }
+    else if(la===32766){ if(poly.length) polys.push(poly); poly=[]; }
+    else ring.push([a[k+1]/100,la/100]); }
+  // d3 wants the outer ring clockwise on the sphere and holes the other way: fix any ring that is not
+  for(const p of polys) p.forEach((r,k)=>{ const big=d3.geoArea({type:'Polygon',coordinates:[r]})>2*Math.PI; if(k===0?big:!big) r.reverse(); });
+  return polys; }
+function ezLoad(){ if(EZ.d||EZ.loading) return Promise.resolve(); EZ.loading=true; el('ezState').textContent='loading…';
+  return jsLoad('data/eez.js','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
+    for(const a of d.areas){ a.polys=ezDecode(a.g); delete a.g; }
+    EZ.sel=new Uint8Array(d.groups.length).fill(1); EZ.cache=new Map();
+    EZ.loading=false; el('ezState').textContent=''; ezList(); ezGeo(); baseDirty=true; requestDraw(); })
+    .catch(e=>{ EZ.loading=false; el('ezState').textContent='could not load'; console.warn(e); }); }
+function ezGeo(){   // one MultiPolygon of the switched-on areas, and their bounding boxes for the inside test
+  if(!EZ.d) return; const polys=[], boxes=[];
+  EZ.d.groups.forEach((g,k)=>{ if(!EZ.sel[k]) return; for(const i of g.areas){ const a=EZ.d.areas[i]; for(const p of a.polys) polys.push(p); boxes.push(a); } });
+  EZ.geo={type:'MultiPolygon',coordinates:polys}; EZ.boxes=boxes; EZ.cache.clear();
+  const n=EZ.sel.reduce((s,v)=>s+v,0); el('ezSel').textContent=n===EZ.d.groups.length?'all shown':n?`${n} shown`:'none shown'; }
+function ezSet(on){ EZ.on=on; el('ezOn').checked=on; if(on) ezLoad(); baseDirty=true; requestDraw(); }
+function ezIn(lat,lon){   // planar ray test in lon/lat (areas are split at the 180° line)
+  for(const a of EZ.boxes){ const b=a.bbox; if(lat<b[0]||lat>b[2]||lon<b[1]||lon>b[3]) continue;
+    for(const p of a.polys){ let inside=false;
+      for(const r of p){ for(let k=0,m=r.length-1;k<r.length;m=k++){ const xi=r[k][0], yi=r[k][1], xj=r[m][0], yj=r[m][1];
+        if((yi>lat)!==(yj>lat) && lon<(xj-xi)*(lat-yi)/(yj-yi)+xi) inside=!inside; } }
+      if(inside) return true; } }
+  return false; }
+function ezShipIn(i,lat,lon){   // cached per ship while it moves less than about 1 km
+  const c=EZ.cache.get(i); if(c && Math.abs(c[0]-lat)<0.01 && Math.abs(c[1]-lon)<0.01) return c[2];
+  const v=ezIn(lat,lon); EZ.cache.set(i,[lat,lon,v]); return v; }
+function ezList(){ if(!EZ.d) return; const q=EZ.find.trim().toLowerCase();
+  el('ezList').innerHTML=EZ.d.groups.map((g,k)=>{ if(q && !g.name.toLowerCase().includes(q) && !g.areas.some(i=>EZ.d.areas[i].name.toLowerCase().includes(q))) return '';
+    const n=g.areas.length, tip=g.areas.map(i=>EZ.d.areas[i].name).join('\n');
+    return `<div class="er" data-k="${k}"><input type="checkbox" data-k="${k}"${EZ.sel[k]?' checked':''} aria-label="${esc(g.name)}"><span class="nm" title="${esc(tip)}\n(click to fly there)">${esc(g.name)}</span>${n>1?`<span class="m">${n}</span>`:''}<a data-only="${k}" title="Show only this EEZ and fly there">only</a></div>`; }).join('')||'<div style="color:var(--muted);padding:2px 4px">No match</div>';
+  if(!isPhone() && !el('eez').classList.contains('collapsed') && el('ezBody').scrollHeight>el('ezBody').clientHeight+4) setLegend(false); }
+function ezFly(k){ const g=EZ.d.groups[k]; let best=null;   // the home area (territory = the country), else the largest
+  for(const i of g.areas){ const a=EZ.d.areas[i], h=a.ter===g.name, bh=best&&best.ter===g.name; if(!best||(h&&!bh)||(h===bh&&a.km2>best.km2)) best=a; }
+  const b=best.bbox, dla=b[2]-b[0], dlo=b[3]-b[1];
+  let lon=(b[1]+b[3])/2, lat=(b[0]+b[2])/2;
+  if(dlo>300){ const c=d3.geoCentroid({type:'MultiPolygon',coordinates:best.polys}); lon=c[0]; lat=c[1]; }   // across the 180° line
+  const span=Math.max(dla,Math.min(dlo,120)*Math.cos(lat*Math.PI/180),2);
+  flyTo(lon,lat,Math.max(1.3,Math.min(10,70/span)),null); }
+el('ezHead').onclick=()=>setEEZ(el('eez').classList.contains('collapsed'));
+function setEEZ(open){ el('eez').classList.toggle('collapsed',!open); el('ezArrow').textContent=open?'▾':'▸'; if(open && !EZ.d) ezLoad();
+  if(open && !isPhone() && el('ezBody').scrollHeight>el('ezBody').clientHeight+4) setLegend(false); }
+el('ezOn').onchange=e=>ezSet(e.target.checked);
+el('ezHl').onchange=e=>{ EZ.hl=e.target.checked; if(EZ.hl && !EZ.on) ezSet(true); requestDraw(); };
+el('ezFind').oninput=e=>{ EZ.find=e.target.value; ezList(); };
+el('ezAllOn').onclick=()=>{ if(!EZ.d) return; EZ.sel.fill(1); ezGeo(); ezList(); if(!EZ.on) ezSet(true); baseDirty=true; requestDraw(); };
+el('ezAllOff').onclick=()=>{ if(!EZ.d) return; EZ.sel.fill(0); ezGeo(); ezList(); baseDirty=true; requestDraw(); };
+el('ezList').addEventListener('change',e=>{ const k=e.target.dataset.k; if(k==null) return; EZ.sel[+k]=e.target.checked?1:0; ezGeo(); if(!EZ.on) ezSet(true); baseDirty=true; requestDraw(); });
+el('ezList').addEventListener('click',e=>{ const o=e.target.dataset.only, r=e.target.closest('.er'); if(!r||!EZ.d) return;
+  if(o!=null){ EZ.sel.fill(0); EZ.sel[+o]=1; ezGeo(); ezList(); if(!EZ.on) ezSet(true); baseDirty=true; requestDraw(); ezFly(+o); if(isPhone()) setMenu(false); return; }
+  if(e.target.classList.contains('nm')){ ezFly(+r.dataset.k); if(!EZ.on) ezSet(true); if(isPhone()) setMenu(false); } });
+function drawEEZ(ctx){ if(typeof EZ==='undefined'||!EZ.on||!EZ.geo||!EZ.geo.coordinates.length) return;
+  ctx.beginPath(); path(EZ.geo); ctx.fillStyle='rgba(80,200,255,.09)'; ctx.fill('evenodd');
+  ctx.strokeStyle='rgba(120,210,255,.6)'; ctx.lineWidth=1; ctx.stroke(); }
 
 // ----- fly the view to a place (and optionally a time)
 let flyAnim=0;

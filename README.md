@@ -21,6 +21,12 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   loaded when switched on)
 * *Insights* panel: dark ships, signal clashes and busiest lanes, each with a note on how it was worked out;
   clicking a finding flies the globe to that place and time (`data/insights.js`, loaded when first opened)
+* *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
+  search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which greys out the ships outside
+  them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)
+* Spectrum survey stories open in a tall side panel (full screen on phones); the 7 Dec 2016 story shows the
+  keyed pulses' waterfall, and the 1 Dec 2016 "test3" survey links to a detailed analysis page (`survey_s06.html`)
+  where every band, channel and transmission can be hovered or clicked to see what it likely is
 * *About the payload* (`about.html`) and *Key* (`key.html`) pages, linked from the header (? on phones)
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
@@ -65,6 +71,7 @@ Map: Natural Earth via world-atlas. Satellite view (loaded only when selected): 
 ISS elements: Space-Track.org via IAU CPS SatChecker, propagated with SGP4.
 Predicted stretches (sea routes, on by default; hide with the "Sea routes" toggle): searoute-py / Marnet network (Eurostat SeaRoute) and Natural Earth land; estimates, not recorded data.
 Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (CC BY 4.0), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
+EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM), version 12, https://www.marineregions.org/, https://doi.org/10.14284/632 (CC BY 4.0); simplified for display; no legal value.
 
 ## Spectrum survey names
 

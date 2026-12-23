@@ -28,6 +28,16 @@ data/shipping_lanes.js - the "Shipping lanes" menu: Benden, P. (2022). Global Sh
 data/insights.js - the Insights panel, computed from this site's own data (scripts/build_insights.py); place names
   from Natural Earth marine areas and countries (public domain); lane matches from the shipping lanes above.
 
+data/eez.js - the "EEZ boundaries" menu: Flanders Marine Institute (2023). Maritime Boundaries Geodatabase:
+  Exclusive Economic Zones (200NM), version 12. Available online at https://www.marineregions.org/ .
+  https://doi.org/10.14284/632 . Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). This is a
+  simplified display copy (Douglas-Peucker 0.05 degree, small island holes filled; scripts/build_eez.py); get the
+  data itself from marineregions.org. Marine Regions: "the data has no legal value whatsoever"; VLIZ expresses no
+  opinion on the legal status of any boundary.
+
+survey_<id>.html, data/surveys/<id>_analysis.js/.png - detailed analysis of a spectrum survey (a pilot on one
+  survey so far), made from the original captures by scripts/build_survey_analysis.py.
+
 about.html, key.html, pages.css - the "About the payload" and "Key" pages linked from the viewer header.
 
 lib/bluemarble_4k.jpg - NASA Blue Marble Next Generation, December 2004 (backdrop of the satellite view)
