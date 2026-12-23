@@ -35,6 +35,10 @@ data/eez.js - the "EEZ boundaries" menu: Flanders Marine Institute (2023). Marit
   data itself from marineregions.org. Marine Regions: "the data has no legal value whatsoever"; VLIZ expresses no
   opinion on the legal status of any boundary.
 
+data/vessel_meta.js - the Vessel type menu's detailed types (AIS ship type codes from this project's decode) and
+  the ITU Table of Maritime Identification Digits (https://www.itu.int/gladapp/Allocation/MIDs), used to name the
+  country that issued each ship's MMSI (its flag, as far as the MMSI shows).
+
 survey_<id>.html, data/surveys/<id>_analysis.js/.png - detailed analysis of a spectrum survey (a pilot on one
   survey so far), made from the original captures by scripts/build_survey_analysis.py.
 

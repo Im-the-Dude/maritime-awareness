@@ -21,6 +21,9 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   loaded when switched on)
 * *Insights* panel: dark ships, signal clashes and busiest lanes, each with a note on how it was worked out;
   clicking a finding flies the globe to that place and time (`data/insights.js`, loaded when first opened)
+* *Vessel type* menu: ▸ on each type opens its detailed AIS types and its flag countries (from the MMSI's
+  ITU country code), each with checkboxes, so e.g. only Chinese-flagged fishing vessels can be shown
+  (`data/vessel_meta.js`, loaded in the background)
 * *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
   search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which greys out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)

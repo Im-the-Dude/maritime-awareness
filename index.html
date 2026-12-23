@@ -108,6 +108,20 @@
   #legend .item.off{opacity:.35}
   #legend .sw{width:10px;height:10px;border-radius:50%}
   #legend .n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  #legend{flex:0 1 auto;min-height:0;overflow-y:auto}
+  #legend .crow{display:flex;align-items:center;gap:4px} #legend .crow .item{flex:1;min-width:0}
+  #legend .vx{background:none;border:1px solid transparent;color:var(--muted);border-radius:4px;padding:0 4px;font-size:11px;line-height:16px;cursor:pointer;min-width:20px}
+  #legend .vx:hover{border-color:var(--line);color:var(--text)} #legend .vx.on{color:#04121f;background:var(--accent);border-color:var(--accent)}
+  #legend .vsub{margin:3px 0 6px 17px;padding:5px 7px;border-left:2px solid var(--line);font-size:11.5px;display:flex;flex-direction:column;gap:2px}
+  #legend .vsub .vh{display:flex;gap:8px;align-items:baseline;margin-top:4px;color:var(--muted);font-weight:600} #legend .vsub .vh:first-child{margin-top:0}
+  #legend .vsub a{color:var(--accent);cursor:pointer;font-weight:400}
+  #legend .vsub label{display:flex;align-items:center;gap:5px;cursor:pointer} #legend .vsub label input{margin:0}
+  #legend .vsub label .n{margin-left:auto} #legend .vsub label a{font-size:10.5px}
+  #legend .vsub input[type=search]{width:100%;background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:2px 6px;font:inherit}
+  #legend .vfl{max-height:150px;overflow-y:auto;border:1px solid var(--line);border-radius:5px;padding:2px 4px}
+  #legend .vnote{color:var(--muted);font-size:10.5px;line-height:1.35}
+  #legend .vsub[hidden],#legend .vsub label[hidden]{display:none}
+  html.phone #legend .vsub{font-size:13px} html.phone #legend .vfl{max-height:30vh} html.phone #legend .vx{font-size:13px;padding:2px 8px}
   #stats{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
   #zoombox{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
   #zoombox button{width:34px;height:34px;padding:0;font-size:18px;line-height:1}
@@ -735,7 +749,7 @@ function drawShips(){
   drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(); trailSkipped=0;
   const ezh=typeof EZ!=='undefined'&&EZ.on&&EZ.hl&&!!EZ.d; const outside=new Path2D(); let nOut=0;
   for(let i=0;i<NS;i++){
-    const c=SHIPS[i][2]; if(!catOn[c]){ PRES[i]=0; continue; }
+    const c=SHIPS[i][2]; if(!catOn[c]||(VF[c]&&!vfOK(i,c))){ PRES[i]=0; continue; }
     const p=shipPos(i,t); if(!p){ PRES[i]=0; continue; }
     if(VR[p.j]<8 && !vrOn[VR[p.j]]){ PRES[i]=0; continue; }
     if(!PRES[i]){ PRES[i]=1; APPEAR[i]=now; }
@@ -1292,9 +1306,83 @@ if(PHONE_MQ.addEventListener) PHONE_MQ.addEventListener('change',applyPhone);
 const catBoxes=CATS.map((c,ci)=>{ const d=document.createElement('label'); d.className='item'; d.title=`Show or hide ${c} vessels`;
   d.innerHTML=`<input type="checkbox" checked><span class="sw" style="background:${catColor[ci]}"></span>${c}<span class="n" id="n${ci}">0</span>`;
   const cb=d.firstChild; cb.onchange=()=>{ catOn[ci]=cb.checked; d.classList.toggle('off',!cb.checked); requestDraw(); };
-  legendItems.appendChild(d); return cb; });
+  const row=document.createElement('div'); row.className='crow'; row.appendChild(d);
+  const bx=document.createElement('button'); bx.className='vx'; bx.id='vx'+ci; bx.textContent='▸'; bx.title=`More options for ${c}: detailed type and flag country`; bx.setAttribute('aria-label',bx.title);
+  bx.onclick=()=>vfToggle(ci); row.appendChild(bx);
+  const sub=document.createElement('div'); sub.className='vsub'; sub.id='vsub'+ci; sub.hidden=true;
+  legendItems.appendChild(row); legendItems.appendChild(sub); return cb; });
+function vmType(i){ if(!VM.d) return ''; const c=SHIPS[i][2], L=VTYPES[CATS[c]]; if(!L||L.length<2) return ''; const b=subOf(i,c); return b<L.length?' · '+esc(L[b][1]):''; }
 function setAllCats(on){ catBoxes.forEach((cb,ci)=>{ cb.checked=on; catOn[ci]=on; cb.parentNode.classList.toggle('off',!on); }); requestDraw(); }
 el('catAll').onclick=()=>setAllCats(true); el('catNone').onclick=()=>setAllCats(false);
+
+// ----- Vessel type sub-menus: detailed AIS ship type, and flag country from the MMSI (scripts/build_vessel_filters.py).
+// Flag = the country the ITU allocated the MMSI's Maritime Identification Digits (MID) to, normally the flag state.
+var VTYPES={   // per vessel group: sub-types by AIS ship type code (254 = typed only by the original software)
+  'Cargo':[[[70],'General'],[[71],'Dangerous goods, category A'],[[72],'Dangerous goods, category B'],[[73],'Dangerous goods, category C'],[[74],'Dangerous goods, category D'],[[75,76,77,78],'Reserved codes (75–78)'],[[79],'No further detail']],
+  'Tanker':[[[80],'General'],[[81],'Dangerous goods, category A'],[[82],'Dangerous goods, category B'],[[83],'Dangerous goods, category C'],[[84],'Dangerous goods, category D'],[[85,86,87,88],'Reserved codes (85–88)'],[[89],'No further detail']],
+  'Passenger':[[[60],'General'],[[61],'Dangerous goods, category A'],[[62],'Dangerous goods, category B'],[[63],'Dangerous goods, category C'],[[64],'Dangerous goods, category D'],[[65,66,67,68],'Reserved codes (65–68)'],[[69],'No further detail']],
+  'High-speed craft':[[[40],'General'],[[41],'Dangerous goods, category A'],[[42],'Dangerous goods, category B'],[[43],'Dangerous goods, category C'],[[44],'Dangerous goods, category D'],[[45,46,47,48],'Reserved codes (45–48)'],[[49],'No further detail']],
+  'Fishing':[[[30],'Fishing']],
+  'Tug/Tow':[[[52],'Tug'],[[31],'Towing'],[[32],'Towing a long or wide tow (> 200 m or > 25 m)']],
+  'Sailing/Pleasure':[[[36],'Sailing'],[[37],'Pleasure craft']],
+  'Special/Service':[[[50],'Pilot vessel'],[[51],'Search and rescue'],[[53],'Port tender'],[[54],'Anti-pollution'],[[55],'Law enforcement'],[[58],'Medical transport'],[[59],'Non-combatant (RR Resolution 18)'],[[33],'Dredging or underwater operations'],[[34],'Diving operations'],[[35],'Military operations']],
+  'Other':[[[90,91,92,93,94,95,96,97,98,99],'Other type (90–99)'],[[20,21,22,23,24,25,26,27,28,29],'Wing in ground (20–29)'],[[0],'Type not available (0)'],[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,38,39,56,57],'Reserved or local-use codes']]
+};
+var VM={d:null,loading:false,mm:null,code:null,flags:[],midFlag:new Map(),open:-1};
+var VF=CATS.map(()=>null);   // per group: null = no filter, else {sub:Set|null, flag:Set|null}
+var VSUBB=new Int16Array(NS).fill(-1), VFLG=new Int16Array(NS).fill(-1);
+function vmLoad(){ if(VM.d||VM.loading) return Promise.resolve(); VM.loading=true;
+  return jsLoad('data/vessel_meta.js','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
+    const ix=new Map(); for(const [mid,name,full] of d.mids){ if(!ix.has(name)){ ix.set(name,VM.flags.length); VM.flags.push({name,full,mids:[]}); } const k=ix.get(name); VM.flags[k].mids.push(mid); if(!VM.flags[k].full.includes(full)) VM.flags[k].full+=' / '+full; VM.midFlag.set(mid,k); }
+    VM.unalloc=VM.flags.length; VM.flags.push({name:'Unallocated MID',full:'The MMSI starts with digits the ITU has not allocated to any country'});
+    VM.none=VM.flags.length; VM.flags.push({name:'No country',full:'Not a ship MMSI (e.g. a placeholder such as 0 or 123456789, a SART or other device), so no country'});
+    VM.loading=false; if(VM.open>=0) vfRender(VM.open); if(S.selected>=0) infoLiveKey=null; })
+    .catch(e=>{ VM.loading=false; console.warn(e); }); }
+function vmLoaded(i){ const s=SHIPS[i]; return !(s[0]===0&&s[1]===''); }   // the web copy fills SHIPS in as chunks arrive
+function midOf(m){ if(m>=201e6&&m<=775999999) return Math.floor(m/1e6); if(m>=98e6&&m<1e8){ const x=Math.floor(m/1e4)%1000; return x>=201?x:-1; }
+  if(m>=111e6&&m<112e6) return Math.floor(m/1000)%1000; if(m>=2010000&&m<=7759999) return Math.floor(m/1e4); return -1; }
+function flagOf(i){ if(VFLG[i]>=0) return VFLG[i]; const m=+SHIPS[i][0], mid=midOf(m);
+  const f=mid<0?VM.none:(VM.midFlag.has(mid)?VM.midFlag.get(mid):VM.unalloc); if(vmLoaded(i)) VFLG[i]=f; return f; }
+function codeOf(m){ const a=VM.mm; let lo=0,hi=a.length-1; while(lo<=hi){ const k=(lo+hi)>>1; if(a[k]===m) return VM.code[k]; if(a[k]<m) lo=k+1; else hi=k-1; } return 255; }
+function subOf(i,c){ if(VSUBB[i]>=0) return VSUBB[i]; const L=VTYPES[CATS[c]]; if(!L) return 0; const code=codeOf(+SHIPS[i][0]);
+  let b=L.findIndex(x=>x[0].includes(code)); if(b<0) b=L.length;   // L.length = typed by the original software only
+  if(vmLoaded(i)) VSUBB[i]=b; return b; }
+function vfOK(i,c){ const f=VF[c]; if(!f||!VM.d) return true; if(f.sub&&!f.sub.has(subOf(i,c))) return false; if(f.flag&&!f.flag.has(flagOf(i))) return false; return true; }
+function vfToggle(c){ const sub=el('vsub'+c), open=sub.hidden; sub.hidden=!open; el('vx'+c).textContent=open?'▾':'▸'; if(open){ VM.open=c; vmLoad().then(()=>vfRender(c)); if(!VM.d) sub.innerHTML='<span class="vnote">loading…</span>'; } }
+function vfCounts(c){ const L=VTYPES[CATS[c]], nb=L?L.length+1:0, sc=new Array(nb).fill(0), fc=new Array(VM.flags.length).fill(0); let n=0, part=false;
+  for(let i=0;i<NS;i++){ if(SHIPS[i][2]!==c) continue; if(!vmLoaded(i)){ part=true; continue; } n++; if(L) sc[subOf(i,c)]++; fc[flagOf(i)]++; }
+  return {sc,fc,n,part}; }
+function vfMark(c){ el('vx'+c).classList.toggle('on',!!VF[c]); el('vx'+c).title=(VF[c]?'Filtered: ':'')+`More options for ${CATS[c]}: detailed type and flag country`; }
+function vfApply(c,sub,flag,nsub){ VF[c]=(sub&&sub.size<nsub)||flag?{sub:sub&&sub.size<nsub?sub:null,flag:flag||null}:null;
+  if(VF[c]&&!catOn[c]){ catOn[c]=true; catBoxes[c].checked=true; catBoxes[c].parentNode.classList.remove('off'); }
+  vfMark(c); requestDraw(); }
+function vfRender(c){ const box=el('vsub'+c); if(!VM.d){ box.innerHTML='<span class="vnote">Could not load the type and flag data.</span>'; return; }
+  const L=VTYPES[CATS[c]], {sc,fc,n,part}=vfCounts(c), f=VF[c]||{}, q=(box.querySelector('input[type=search]')||{}).value||'';
+  const subs=L?L.map((x,k)=>[k,x[1],sc[k]]).concat(sc[L.length]?[[L.length,'Type from the original software only (no AIS code)',sc[L.length]]]:[]).filter(x=>x[2]):[];
+  const flags=VM.flags.map((x,k)=>[k,x.name,fc[k],x.full]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]||a[1].localeCompare(b[1]));
+  let h=`<div class="vh">${n.toLocaleString()} ships${part?' loaded so far':''} <a data-a="solo" title="Hide every other vessel type">show only ${esc(CATS[c])}</a></div>`;
+  if(subs.length>1) h+=`<div class="vh">Type <a data-a="sall">all</a><a data-a="snone">none</a></div>`+subs.map(([k,lab,cnt])=>`<label><input type="checkbox" data-s="${k}"${!f.sub||f.sub.has(k)?' checked':''}>${esc(lab)}<span class="n">${cnt.toLocaleString()}</span></label>`).join('');
+  else if(subs.length===1) h+=`<div class="vnote">Type: ${esc(subs[0][1])} (the only AIS code in this group)</div>`;
+  h+=`<div class="vh">Flag <a data-a="fall">all</a><a data-a="fnone">none</a></div><input type="search" placeholder="Find a flag…" value="${esc(q)}" aria-label="Find a flag country">`
+   +`<div class="vfl">`+flags.map(([k,name,cnt,full])=>`<label data-name="${esc(name.toLowerCase())}" title="${esc(full)}"><input type="checkbox" data-f="${k}"${!f.flag||f.flag.has(k)?' checked':''}>${esc(name)}<span class="n">${cnt.toLocaleString()}</span><a data-only="${k}" title="Show only ${esc(name)}">only</a></label>`).join('')+`</div>`
+   +`<div class="vnote">Counts are ships (tracks) in the whole period. Flag = the country the MMSI was issued by (its first three digits, the ITU MID). <a href="key.html#flags" target="_blank" rel="noopener">How and limits</a></div>`
+   +(VF[c]?`<a data-a="reset">Clear this type's filters</a>`:'');
+  box.innerHTML=h; vfFind(box);
+  box.querySelector('input[type=search]').oninput=()=>vfFind(box);
+  box.onchange=e=>{ const t=e.target; if(t.type==='search') return; vfRead(c,box); };
+  box.onclick=e=>{ const a=e.target.dataset.a, o=e.target.dataset.only; if(a==null&&o==null) return; e.preventDefault();
+    if(o!=null){ box.querySelectorAll('[data-f]').forEach(x=>x.checked=x.dataset.f===o); }
+    else if(a==='solo'){ setAllCats(false); catOn[c]=true; catBoxes[c].checked=true; catBoxes[c].parentNode.classList.remove('off'); requestDraw(); return; }
+    else if(a==='reset'){ VF[c]=null; vfMark(c); requestDraw(); vfRender(c); return; }
+    else if(a[0]==='s') box.querySelectorAll('[data-s]').forEach(x=>x.checked=a==='sall');
+    else box.querySelectorAll('.vfl label:not([hidden]) [data-f]').forEach(x=>x.checked=a==='fall');
+    vfRead(c,box); }; }
+function vfFind(box){ const q=box.querySelector('input[type=search]').value.trim().toLowerCase(); box.querySelectorAll('.vfl label').forEach(l=>l.hidden=!!q&&!l.dataset.name.includes(q)); }
+function vfRead(c,box){ const ss=[...box.querySelectorAll('[data-s]')], fs=[...box.querySelectorAll('[data-f]')];
+  const sub=ss.length?new Set(ss.filter(x=>x.checked).map(x=>+x.dataset.s)):null, fon=fs.filter(x=>x.checked);
+  const flag=fon.length<fs.length?new Set(fon.map(x=>+x.dataset.f)):null;
+  vfApply(c,sub,flag,ss.length); const had=!!box.querySelector('[data-a=reset]'); if(had!==!!VF[c]) vfRender(c); }
+setTimeout(vmLoad,2500);   // in the background, so the ship panel can name the flag
 function updateLegend(counts,total){ counts.forEach((n,c)=>el('n'+c).textContent=n.toLocaleString()); el('stats').innerHTML=`${total.toLocaleString()} ships on screen · ${NS.toLocaleString()} tracks<br><span style="opacity:.7">● received fix · ○ interpolated · faded = parked after final fix or bridging a &gt;24 h gap</span>`+(S.sea?`<br><span style="color:${PRED}">┄ predicted sea route</span> <span style="opacity:.7">(estimated, not recorded)</span>`:'')+(ISSTXT?`<br><span style="color:#fff">◉ ISS</span> ${ISSTXT}`:'')+''; }
 function fmtTime(t){ const d=new Date((T0+t)*1000); return d; }
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1305,7 +1393,7 @@ function esc(x){ return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function shipHTML(i,j,interp,noName,pred){
   const s=SHIPS[i], sog=SOG[j], cog=COG[j];
   return (noName?'':`<b>${esc(s[1]||'(no name broadcast)')}</b><br>`)+`<span class="k">MMSI</span> ${s[0]}${s[5]?` · <span class="k">IMO</span> ${s[5]}`:''}${s[4]?` · <span class="k">Call</span> ${esc(s[4])}`:''}<br>`+
-    `<span class="k">Type</span> ${CATS[s[2]]}<br>`+
+    `<span class="k">Type</span> ${CATS[s[2]]}${vmType(i)}<br>`+(VM.d?`<span class="k">Flag</span> ${esc(VM.flags[flagOf(i)].name)} <span class="k">(from MMSI)</span><br>`:'')+
     `<span class="k">SOG</span> ${sog<1023?(sog/10).toFixed(1)+' kn':'n/a'} · <span class="k">COG</span> ${cog<3600?(cog/10).toFixed(0)+'°':'n/a'}<br>`+
     (pred?`<span style="color:${PRED}">Predicted sea route</span> (no fixes here; path around land is estimated) · <span class="k">last fix</span> ${stamp(T[j])} UTC`:interp?`<span style="color:#9fd0ff">Interpolated position</span> · <span class="k">last fix</span> ${stamp(T[j])} UTC`:`<span class="k">Fix</span> ${stamp(T[j])} UTC`)+(SRC[j]===2?`<br><span style="color:#b9f">Source: GLASS Data Log · virtual radio ${VR[j]}</span> <span class="k">(no speed/course in the log)</span>`:SRC[j]?'<br><span style="color:#e7b65a">Source: original Processed output (no raw signal file)</span>':'<br><span class="k">Source: raw signal, CRC-verified</span>')+ (s[3]?`<br><span style="color:#e7b65a">Shared/default MMSI – split track ${s[3]}</span>`:'');
 }
