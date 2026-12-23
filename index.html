@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>GLASS AIS – Vessel Movements</title>
+<title>GLobal AIS on Space Station (GLASS) / Maritime Awareness Payload</title>
 <meta name="description" content="Space-based AIS ship tracks (Sep 2016 – Jun 2017) on an interactive globe, with the ISS ground track.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%234fb3ff'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -178,7 +178,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <div id="app">
   <header>
     <div id="titleBox">
-      <h1>GLASS Maritime Awareness Payload — AIS vessel movements</h1>
+      <h1>GLobal AIS on Space Station (GLASS) / Maritime Awareness Payload</h1>
       <button id="aboutBtn" title="About this data" aria-label="About this data">?</button>
       <div class="sub" id="subtitle">Decoded &amp; cleaned AIVDM</div>
     </div>
@@ -830,8 +830,9 @@ function svLevelTxt(r){ if(r.blank_pct>=50) return `<span class="bl">blank ${Mat
   return r.ais?`A ${r.a_db==null?'–':r.a_db.toFixed(0)} · B ${r.b_db==null?'–':r.b_db.toFixed(0)} dB`:`act ${r.act_db==null?'–':r.act_db.toFixed(0)} dB`; }
 const svList=el('svList');
 // line 2: the geographic area under the ISS ground track; the original name, folder, length and band are in the tooltip
+const svRange=r=>{ const f=v=>(+v.toFixed(3)).toString(); return `${f(r.f0_mhz)}–${f(r.f1_mhz)} MHz`; };   // band the recording covers
 const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`;
-svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}</span></div>`).join('');
+svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)}</span></div>`).join('');
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 function setSurveys(open){ el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
