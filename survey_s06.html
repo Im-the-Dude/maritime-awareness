@@ -64,7 +64,7 @@ tr.click:hover{background:#16223a}
   .layout{grid-template-columns:1fr}
   #info{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:40;border-radius:12px 12px 0 0;max-height:46vh;overflow:auto;display:none;min-height:0;box-shadow:0 -6px 24px #000a}
   #info.open{display:block}
-  #infoClose{display:block;position:absolute;right:8px;top:6px;background:none;border:0;color:var(--text);font-size:20px;cursor:pointer}
+  #infoClose{display:block;position:absolute;right:14px;top:6px;background:none;border:0;color:var(--text);font-size:20px;cursor:pointer}
   .wfbox,.head{grid-template-columns:70px minmax(0,1fr)}
   #taxis div em{display:none}
   #strip div{font-size:9.5px}
@@ -99,9 +99,9 @@ tr.click:hover{background:#16223a}
 
 <h2>How this was worked out</h2>
 <ul class="note" id="method">
- <li>The receiver recorded a spectrum 25 times a second across the band. Levels are in dB above each spectrum's own noise floor (its median bin). Bins stuck at the bottom of the scale are receiver spurs and are shaded dark blue-grey.</li>
+ <li>The receiver recorded a spectrum 25 times a second across the band. Levels are in dB above each spectrum's own noise floor (its median bin). Levels at the bottom of the scale (−130 dBm) mean no signal above the scale's floor; fully blank spectra are left out. The recording is a series of captures; black rows in the waterfall are gaps between captures (or blank spectra), where nothing was recorded.</li>
  <li>Frequencies are matched to the marine VHF channel plan (ITU Radio Regulations Appendix 18). 161.500–162.025 MHz is the <b>shore side</b> of the duplex marine channels 18–28 and 78–88: coast radio stations, port operations and vessel traffic services talking to ships (the ships answer 4.6 MHz lower, outside this survey). 161.975 and 162.025 MHz are the two AIS channels. 161.950 and 162.000 MHz are also the newer ASM data channels 2027 and 2028. Above 162.05 MHz is not a maritime band: in Europe and around the Mediterranean it is land mobile radio (business, utility, transport and public-safety radio), here taken on 12.5 kHz channels.</li>
- <li>A transmission is a channel staying at least 8 dB up (then at least 5 dB, gaps under 0.6 s bridged) for a second or more, after a 0.28 s running median that removes single AIS-length bursts and noise. 1–60 s is push-to-talk length (a call or reply, most likely voice). Over a minute is a long or continuous carrier.</li>
+ <li>A transmission is a channel staying at least 8 dB up (then at least 5 dB, gaps under 0.6 s bridged, but never across a gap between captures) for a second or more, after a 0.28 s running median that removes single AIS-length bursts and noise. 1–60 s is push-to-talk length (a call or reply, most likely voice). Over a minute is a long or continuous carrier.</li>
  <li>Where from: the ISS was at the listed position at the middle of the transmission; the transmitter can be anywhere within about 2,300 km of it (the radio horizon from 400 km up), so the place is the area it was heard over, not a fix.</li>
  <li><span class="unc">Likely</span> Every “what it is” here is an inference from frequency, band and timing only. The receiver gives power, not content, so voice and data cannot be told apart, and one channel is often shared by many stations across the ISS's view.</li>
 </ul>
@@ -178,7 +178,7 @@ function chHTML(c){
   return `<h3>${c.name}${c.kind!='land'?' · '+c.fc.toFixed(3)+' MHz':''}</h3><div class="k">${KINDN[c.kind]}</div>
   <div class="what">${c.service}.</div>
   <p><span class="k">Busy</span> ${c.duty}% of the time · <span class="k">transmissions ≥ 1 s</span> ${c.n} · <span class="k">short bursts</span> ${c.short}${c.lvl?` · <span class="k">typical level</span> ${c.lvl} dB above floor`:''}</p>`
-  +(c.kind=='ais'?`<p>The channel was up ${c.duty}% of the time: AIS bursts from many ships in view, piled on top of each other (one ship sends a burst of 26.7 ms every few seconds). That spoils most of them for decoding.</p>`:'');
+  +(c.kind=='ais'?(c.tone?`<p>A narrow steady tone sat on this channel (interference or a receiver artefact), so its busy figure mostly measures the tone, not ships. The tone can hide weak AIS bursts.</p>`:`<p>The channel was up ${c.duty}% of the time: AIS bursts from the ships in view (one ship sends a burst of 26.7 ms every few seconds). When it is up most of the time, many bursts pile on top of each other, which spoils them for decoding.</p>`):'');
 }
 function evHTML(e){
   const c=CLS[e.cls];
