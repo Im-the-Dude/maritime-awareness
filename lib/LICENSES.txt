@@ -12,7 +12,7 @@ Satellite view (not stored in this site; tiles are loaded from EOX's tile servic
   non-commercial site. Commercial use needs a licence from EOX. Tiles served by EOX::Maps, https://maps.eox.at
   The attribution is shown on the map whenever the satellite view is displayed.
 
-data/sea_routes.bin.gz - predicted water-only paths for the "Predicted stretches" toggle, plus the land-crossing hops with no acceptable route (shown as fixes only), computed offline with
+data/sea_routes.bin.gz - predicted water-only paths for the "Sea routes" toggle, plus the land-crossing hops with no acceptable route (shown as fixes only), computed offline with
   searoute-py (Apache-2.0, https://github.com/genthalili/searoute-py) on its Marnet shipping-lane network
   (derived from Eurostat SeaRoute, EUPL-1.2, https://github.com/eurostat/searoute, originally based on Oak Ridge
   National Laboratory's Global Shipping Lane Network) and Natural Earth 1:10m land (public domain).

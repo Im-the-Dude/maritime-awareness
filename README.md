@@ -63,7 +63,7 @@ then open <http://localhost:8000/>.
 
 Map: Natural Earth via world-atlas. Satellite view (loaded only when selected): EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0 (non-commercial use), tiles via EOX::Maps (https://maps.eox.at); backdrop NASA Blue Marble Next Generation (Reto Stöckli, NASA Earth Observatory; public domain). Libraries: d3, topojson-client (ISC, see `lib/LICENSES.txt`).
 ISS elements: Space-Track.org via IAU CPS SatChecker, propagated with SGP4.
-Predicted stretches (sea routes, on by default; hide with the "Predicted stretches" toggle): searoute-py / Marnet network (Eurostat SeaRoute) and Natural Earth land; estimates, not recorded data.
+Predicted stretches (sea routes, on by default; hide with the "Sea routes" toggle): searoute-py / Marnet network (Eurostat SeaRoute) and Natural Earth land; estimates, not recorded data.
 Shipping lanes: Benden, P. (2022), Global Shipping Lanes, https://doi.org/10.5281/zenodo.6361763 (CC BY 4.0), from the CIA Map of the World's Oceans (2012). Chokepoints: U.S. EIA. Insights place names: Natural Earth (public domain).
 
 ## Spectrum survey names

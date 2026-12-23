@@ -55,7 +55,9 @@
   #svList .sv{padding:4px 6px;border-radius:5px;cursor:pointer;line-height:1.3}
   #svList .sv:hover{background:#1c2a45} #svList .sv.sel{background:#21365c;outline:1px solid #4fb3ff}
   #svList .sv .m{color:var(--muted);font-size:11px} #svList .sv .lv{float:right;font-size:11px;font-variant-numeric:tabular-nums}
-  #svList .sv .bl{color:#e7b65a} #svNote{color:var(--muted);font-size:11px;margin-top:5px}
+  #svList .sv .bl{color:#e7b65a}
+  #svList .sv .st{display:none;color:var(--text);font-size:11px;margin-top:3px;line-height:1.35;opacity:.9} #svList .sv.sel .st{display:block}
+  #wfStory{color:var(--muted);margin:2px 0 3px;font-size:11px;line-height:1.35} #wfStory summary{cursor:pointer;color:var(--text)} #wfStory p{margin:3px 0 0;max-height:9em;overflow-y:auto} #svNote{color:var(--muted);font-size:11px;margin-top:5px}
   #wf{position:absolute;right:12px;top:140px;width:250px;z-index:5;display:none;background:rgba(12,19,34,.94);border:1px solid var(--line);border-radius:8px;padding:7px 8px 8px;font-size:11.5px}
   #wf.open{display:block} #wfHead{display:flex;align-items:flex-start;gap:6px} #wfHead b{flex:1;min-width:0;font-size:12px;line-height:1.25}
   #info a.sslink{color:var(--accent);text-decoration:none} #info a.sslink:hover{text-decoration:underline}
@@ -274,7 +276,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <div id="tip"></div>
     <div id="info"></div>
     <div id="loadNote"></div>
-    <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
+    <div id="wf" role="region" aria-label="Spectrum survey waterfall"><div id="wfHead"><b id="wfTitle"></b><button id="wfPop" title="Pop out: a larger window you can move and resize, with a sharper waterfall" aria-label="Pop out the waterfall">⧉</button><button id="wfClose" title="Exit the survey (closes the ribbon and waterfall and restores playback)" aria-label="Exit survey">✕</button></div><details id="wfStory" hidden><summary>About this recording</summary><p></p></details><div id="wfTools">show last <select id="wfSpan"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">2 min</option><option value="300">5 min</option></select><span id="wfRes"></span></div><div id="wfRead"></div><canvas id="wfc"></canvas></div>
     <button id="svExit" title="Leave the survey: restores playback speed, Follow ISS and gap skipping, and closes the waterfall">⏏ Exit survey</button>
     <button id="insBtn" title="Insights: findings mined from the data (dark ships, signal clashes, busiest lanes)" aria-label="Insights">Insights</button>
     <div id="insPanel" role="dialog" aria-label="Insights"><div id="insHead"><b>Insights</b><div id="insTabs"><button data-t="dark" class="on">Dark ships</button><button data-t="clash">Signal clashes</button><button data-t="lanes">Busiest lanes</button></div><button id="insMin" class="ib" title="Shrink the panel">▾</button><button class="x" id="insClose" aria-label="Close insights">✕</button></div><div id="insBody"></div></div>
@@ -321,8 +323,9 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
           <option value="86400">24 h</option></select></label>
       <label><input type="checkbox" id="skip" checked> Skip data gaps when playing</label>
       <label><input type="checkbox" id="heading" checked> Heading ticks when zoomed</label>
-      <label title="Show or hide predicted stretches: where the straight line between two fixes would cross land, the ship follows a predicted water-only sea route, drawn as a dotted magenta line (an estimate, not recorded data). Where no sea route fits (it would cross land, or is too long to sail in the time between the fixes), there is a gap and only the two fixes are shown. Hidden: every land-crossing hop is shown as its two fixes only, with no line."><input type="checkbox" id="sea" checked> <span id="seaLabel">Predicted stretches</span></label>
+      <label title="Sea routes: keep predicted ship paths off land. Where the straight line between two fixes would cross land, the ship follows a predicted water-only sea route, drawn as a dotted magenta line (an estimate, not recorded data). Where no sea route fits (it would cross land, or is too long to sail in the time between the fixes), there is a gap and only the two fixes are shown. Hidden: every land-crossing hop is shown as its two fixes only, with no line."><input type="checkbox" id="sea" checked> <span id="seaLabel">Sea routes</span></label>
       <label title="Filled dot = at a received position report; hollow ring = position interpolated between two reports"><input type="checkbox" id="hollow"> Interpolated = hollow</label>
+      <label title="Shade the half of the Earth in darkness at the current time, with bands for twilight (sun 0–18° below the horizon) and the day-night line (terminator)"><input type="checkbox" id="night"> Day–night</label>
       <label><input type="checkbox" id="iss" checked> ISS</label>
       <label title="Keep the globe centred under the ISS"><input type="checkbox" id="follow"> Follow ISS</label>
       <label title="While playing, the globe turns slowly on its axis. It holds while you drag or zoom and carries on a moment after you let go. Globe view only."><input type="checkbox" id="spin"> Auto-rotate</label>
@@ -338,14 +341,22 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <script>
 (async function(){
 "use strict";
+// Data requests are retried (up to 4 tries, 1, 2 and 4 s apart): a static host can briefly answer with an
+// error page (HTML) while a new version is being deployed, and one bad answer should not stop the whole load.
+async function retry(url,read){ let err;
+  for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,1000*2**(k-1)));
+    try{ const r=await fetch(url,k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
+    catch(e){ err=e; } }
+  throw err; }
+const getJSON=url=>retry(url,async r=>{ const tx=await r.text(); try{ return JSON.parse(tx); } catch(e){ throw new Error(url+': not JSON'); } });
 async function getBuf(url){
-  const r=await fetch(url); if(!r.ok) throw new Error(url+': HTTP '+r.status);
-  const buf=await r.arrayBuffer(), u=new Uint8Array(buf,0,2);
+  const buf=await retry(url,async r=>{ if(/html/i.test(r.headers.get('content-type')||'')) throw new Error(url+': got a web page instead of data');
+    return await r.arrayBuffer(); }), u=new Uint8Array(buf,0,2);
   if(u[0]!==0x1f || u[1]!==0x8b) return buf;                  // server already decoded it
   if(!('DecompressionStream' in window)) throw new Error('This browser is too old to unpack the data (needs DecompressionStream).');
   return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-const M=await (await fetch('data/manifest.json')).json();
+const M=await getJSON('data/manifest.json');
 const D={t0:M.t0, categories:M.categories, days:M.days, src_days:M.src_days, dl_days:M.dl_days, vr:M.has_vr, n_dl:M.n_dl, n:M.n};
 const START=new Uint32Array(M.ntracks+1), T=new Uint32Array(M.n), LAT=new Float32Array(M.n), LON=new Float32Array(M.n),
       SOG=new Uint16Array(M.n), COG=new Uint16Array(M.n), SRC=new Uint8Array(M.n), VR=new Uint8Array(M.n).fill(255);
@@ -363,11 +374,11 @@ const CATS=D.categories, catColor=CATS.map(c=>COLORS[c]||"#ccc"), catOn=CATS.map
 const HIST=Uint32Array.from(M.hist), NH=HIST.length;
 
 // ---------- state
-const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
+const S={t:M.tStart+6*3600, playing:false, speed:3600, persist:0, trail:21600, night:false, iss:true, follow:false, spin:false, infoMin:false, hollow:false, started:false, sea:true,
   surface:'map', proj:'globe', rot:[-20,-15], scale:1, tx:0, ty:0, selected:-1, skip:true, heading:true};
 const el=id=>document.getElementById(id);
 const stage=el('stage'), satc=el('sat'), base=el('base'), ships=el('ships'), issc=el('issc'), bctx=base.getContext('2d'), sctx=ships.getContext('2d'), ictx=issc.getContext('2d');
-let W=0,H=0,DPR=1, projection, path, lpath, spath, ipath, baseDirty=true;
+let W=0,H=0,DPR=1, HQT=null, projection, path, lpath, spath, ipath, baseDirty=true;
 
 const land=topojson.feature(WORLD_LAND, WORLD_LAND.objects.land);
 const borders=topojson.mesh(WORLD_COUNTRIES, WORLD_COUNTRIES.objects.countries, (a,b)=>a!==b);
@@ -390,7 +401,10 @@ function makeLandPath(){
   lpath=d3.geoPath(pr,bctx);
 }
 function resize(){
-  DPR=window.devicePixelRatio||1; const r=stage.getBoundingClientRect(); W=r.width; H=r.height;
+  const r=stage.getBoundingClientRect(); W=r.width; H=r.height;
+  // HQT = [w,h] while capturing at a chosen size: the globe layers are drawn at that many pixels (one side exactly,
+  // the other fitted), whatever the window size; on screen the browser just scales them down.
+  DPR=HQT&&W>0&&H>0?Math.min(HQT[0]/W,HQT[1]/H):(window.devicePixelRatio||1);
   for(const c of [base,ships,issc]){ c.width=Math.round(W*DPR); c.height=Math.round(H*DPR); c.getContext('2d').setTransform(DPR,0,0,DPR,0,0); }
   satc.width=Math.round(W*DPR); satc.height=Math.round(H*DPR);
   baseDirty=true; makeProjection(); drawTimeline();
@@ -532,7 +546,7 @@ function renderSat(){
   gl.uniform2f(U.c,tr[0],tr[1]); gl.uniform2f(U.rot,ro[0]*RAD,ro[1]*RAD);
   if(SAT.tex){ gl.uniform1f(U.tiled,0); gl.bindTexture(gl.TEXTURE_2D,SAT.tex); gl.uniform4f(U.rect,-1,-1,1,1); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
   // zoom level: about one tile pixel per screen pixel (device pixels capped so phones stay light)
-  const dprE=Math.min(DPR,COARSE?1.5:2), R=projection.scale();
+  const dprE=Math.min(DPR,HQT?4:COARSE?1.5:2), R=projection.scale();
   const z=Math.max(1,Math.min(TILE_MAXZ,Math.floor(Math.log2(2*Math.PI*R*dprE/256)+0.4))), zc=Math.max(0,z-3);
   const step=COARSE?20:16, fine=satCover(z,step), coarse=satCover(zc,step*2);
   gl.uniform1f(U.tiled,1);
@@ -584,7 +598,7 @@ function slerp(la1,lo1,la2,lo2,f){
   const x=A*x1+B*x2, y=A*y1+B*y2, z=A*z1+B*z2;
   return [Math.atan2(z,Math.hypot(x,y))/RAD, Math.atan2(y,x)/RAD];
 }
-// ---------- predicted sea routes ("Predicted stretches" toggle, on by default; the file loads in the background)
+// ---------- predicted sea routes ("Sea routes" toggle, on by default; the file loads in the background)
 // Where the straight line between two fixes crosses land and both fixes lie in open water, a water-only
 // route was precomputed offline (scripts/sea_routes.py: Natural Earth land test + Marnet shipping-lane
 // network, with checks that keep river/canal traffic straight). With the toggle on, ships glide along that
@@ -603,7 +617,7 @@ function srLoad(){
   srFetch().then(o=>{ Object.assign(SR,o); SR.ready=true; SR.loading=false; updateSeaLabel(); requestDraw(); })
     .catch(err=>{ SR.loading=false; SR.failed=true; console.warn('sea routes failed to load',err); updateSeaLabel(); });
 }
-function updateSeaLabel(){ el('seaLabel').textContent=SR.failed?'Predicted stretches (unavailable)':SR.loading?'Predicted stretches (loading…)':'Predicted stretches'; }
+function updateSeaLabel(){ el('seaLabel').textContent=SR.failed?'Sea routes (unavailable)':SR.loading?'Sea routes (loading…)':'Sea routes'; }
 function sortedFind(a,j){ let lo=0, hi=a.length-1; while(lo<=hi){ const m=(lo+hi)>>1, v=a[m]; if(v===j) return m; if(v<j) lo=m+1; else hi=m-1; } return -1; }
 function routeIdx(j){   // index of the predicted route for hop j -> j+1, or -1 (also -1 while the toggle is off)
   if(!S.sea||!SR.ready) return -1; return sortedFind(SR.seg,j);
@@ -647,6 +661,18 @@ function shipPos(i,t){
 let center=[0,0], CX=1, CY=0, CZ=0;
 function visible(lon,lat){ if(S.proj!=='globe') return true; const a=lat*RAD,o=lon*RAD; return Math.cos(a)*Math.cos(o)*CX+Math.cos(a)*Math.sin(o)*CY+Math.sin(a)*CZ>0.0005; }
 
+// Day-night shading: the night side is the cap within 90° of the antisolar point. Nested caps at 90, 84, 78
+// and 72° (sun 0, 6, 12 and 18° below the horizon: civil, nautical, astronomical twilight) stack into a soft
+// gradient, and the terminator itself is drawn as a thin line. Drawn on the ships layer, under the ships.
+function drawNight(){
+  const ss=subsolar(T0+S.t), anti=[ss[1]>0?ss[1]-180:ss[1]+180, -ss[0]], gc=d3.geoCircle().center(anti).precision(1.5);
+  sctx.save(); sctx.fillStyle='#000814';
+  for(const [rad,a] of [[90,.22],[84,.14],[78,.12],[72,.12]]){ sctx.globalAlpha=a; sctx.beginPath(); spath(gc.radius(rad)()); sctx.fill(); }
+  sctx.globalAlpha=.45; sctx.strokeStyle='#ffd27a'; sctx.lineWidth=.8; sctx.beginPath(); spath(gc.radius(90)()); sctx.stroke();
+  sctx.restore();
+}
+// Trails fade along the tail: each trail is split by age into TRB bands (newest first), each stroked fainter.
+const TRB=6, TRA=[.62,.5,.38,.27,.17,.08];
 let drawn=[]; // [x,y,i,j,interp,pred]
 function penOf(path){ return {path,on:false,px:0}; }
 function penJump(pen,lat,lon){ pen.on=false; penTo(pen,lat,lon); }
@@ -661,12 +687,13 @@ const FADE=900, PRES=new Uint8Array(NS), APPEAR=new Float64Array(NS);
 function startShips(){ if(S.started) return; S.started=true; const h=el('starthint'); h.style.opacity=0; setTimeout(()=>h.remove(),700); requestDraw(); }
 function drawShips(){
   sctx.clearRect(0,0,W,H);
+  if(S.night) drawNight();
   if(!S.started){ drawn=[]; updateLegend(new Array(CATS.length).fill(0),0); return; }
   const now=performance.now(), fading=[];
   center=[-S.rot[0],-S.rot[1]]; { const a=center[1]*RAD,o=center[0]*RAD; CX=Math.cos(a)*Math.cos(o); CY=Math.cos(a)*Math.sin(o); CZ=Math.sin(a); }
   FIXTOL=S.playing?Math.max(300,S.speed*0.35):300;
   const t=S.t, zoomed=S.scale>=4 && S.heading, r=S.scale>=8?2.6:S.scale>=3?2.1:1.6;
-  const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>new Path2D());
+  const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>Array.from({length:TRB},()=>new Path2D()));
   drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(); trailSkipped=0;
   for(let i=0;i<NS;i++){
     const c=SHIPS[i][2]; if(!catOn[c]){ PRES[i]=0; continue; }
@@ -678,7 +705,7 @@ function drawShips(){
     const x=xy[0], y=xy[1]; if(x<-20||y<-20||x>W+20||y>H+20) continue;
     counts[c]++; total++;
     const ho=S.hollow && p.interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE;
-    const fd=fa<1, tk=fd?new Path2D():ticks[c], tr=fd?new Path2D():trails[c];   // fading ships get their own tick/trail paths
+    const fd=fa<1, tk=fd?new Path2D():ticks[c], tr=fd?Array.from({length:TRB},()=>new Path2D()):trails[c];   // fading ships get their own tick/trail paths
     if(fd) fading.push([x,y,c,rr,ho,p.faded,fa,tk,tr]);
     else { const pp=(ho?(p.faded?fhpaths:hpaths):(p.faded?fpaths:paths))[c]; pp.moveTo(x+rr,y); pp.arc(x,y,rr,0,6.2832); }
     drawn.push([x,y,i,p.j,p.interp,p.pred]);
@@ -688,19 +715,23 @@ function drawShips(){
       // walk back from the ship over the last S.trail seconds; routed hops go to the predicted path.
       // A hop that would need > 60 kn is left out (line broken), and a hop that started before the window is
       // drawn only back to where the ship was at the window's start, so the trail shows the movement in that time.
-      const solid=penOf(tr), pred=penOf(predTrail), tw=t-S.trail; let k=p.seg;
+      const pens=tr.map(penOf), pred=penOf(predTrail), tw=t-S.trail, bw=S.trail/TRB; let k=p.seg;
       const back=(j,from)=>{   // hop j (fix j -> j+1), drawn backwards from position `from` ([lat,lon,waypoint]) to max(T[j], tw)
         const g=T[j+1]-T[j], fs=T[j]>=tw||g<=0?0:(tw-T[j])/g, r=routeIdx(j);
         if(r>=0){ const rg=routeGeom(r,j), e=fs>0?routeAt(rg,fs):null; penJump(pred,from[0],from[1]);
           for(let w=from[2];w>(e?e[2]:-1);w--) penTo(pred,rg.pts[w][0],rg.pts[w][1]); if(e) penTo(pred,e[0],e[1]); return; }
         if(fastHop(j)||gapHop(j)){ trailSkipped++; return; }
-        penJump(solid,from[0],from[1]);
-        if(fs>0){ const q=slerp(LAT[j],LON[j],LAT[j+1],LON[j+1],fs); penTo(solid,q[0],q[1]); } else penTo(solid,LAT[j],LON[j]); };
+        // time runs back from the `from` end (t1) to the window start or fix j (t0); cut at the age-band edges
+        const t1=Math.min(t,T[j+1]), t0=Math.max(tw,T[j]); if(!(t1>t0)) return;
+        const at=u=>u>=t1?from:slerp(LAT[j],LON[j],LAT[j+1],LON[j+1],g>0?(u-T[j])/g:0);
+        let u=t1, q=from;
+        while(u>t0){ const b=Math.min(TRB-1,Math.max(0,Math.floor((t-u)/bw+1e-9))), ue=Math.max(t0,t-(b+1)*bw);
+          const pen=pens[b]; penJump(pen,q[0],q[1]); const q2=ue<=T[j]?[LAT[j],LON[j]]:at(ue); penTo(pen,q2[0],q2[1]); u=ue; q=q2; } };
       if(p.r>=0||p.f>0) back(k,[p.lat,p.lon,p.wk]);
       while(k>START[i] && T[k]>tw){ const rg=routeIdx(k-1)>=0?routeGeom(routeIdx(k-1),k-1):null; back(k-1,[LAT[k],LON[k],rg?rg.pts.length-2:0]); k--; }
     }
   }
-  if(S.trail>0){ sctx.lineWidth=1; sctx.globalAlpha=.35; CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; sctx.stroke(trails[c]); }); sctx.globalAlpha=1;
+  if(S.trail>0){ sctx.lineWidth=1; CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; trails[c].forEach((pp,b)=>{ sctx.globalAlpha=TRA[b]; sctx.stroke(pp); }); }); sctx.globalAlpha=1;
     sctx.globalAlpha=.6; sctx.strokeStyle=PRED; sctx.lineWidth=1.1; sctx.setLineDash([1.5,3]); sctx.stroke(predTrail); sctx.setLineDash([]); sctx.globalAlpha=1; }
   sctx.strokeStyle=PRED; sctx.lineWidth=1.2; sctx.stroke(predRing);
   sctx.lineWidth=r>=2?1.3:1.1;
@@ -709,7 +740,7 @@ function drawShips(){
   CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(paths[c]); if(zoomed){ sctx.strokeStyle=catColor[c]; sctx.lineWidth=1.2; sctx.stroke(ticks[c]); } });
   for(const [x,y,c,rr,ho,fd,fa,tk,tr] of fading){ const e=fa*fa*(3-2*fa);   // smoothstep ease
     sctx.strokeStyle=catColor[c]; sctx.fillStyle=catColor[c];
-    if(S.trail>0){ sctx.globalAlpha=e*.35; sctx.lineWidth=1; sctx.stroke(tr); }
+    if(S.trail>0){ sctx.lineWidth=1; tr.forEach((pp,b)=>{ sctx.globalAlpha=e*TRA[b]; sctx.stroke(pp); }); }
     sctx.lineWidth=r>=2?1.3:1.1; sctx.globalAlpha=e*(fd?.42:1); sctx.beginPath(); sctx.arc(x,y,rr,0,6.2832);
     if(ho) sctx.stroke(); else sctx.fill();
     if(zoomed){ sctx.lineWidth=1.2; sctx.stroke(tk); } }
@@ -1007,15 +1038,15 @@ function svLoadHi(r){
   const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
 }
 const svFmt=t=>{ const d=new Date(t*1000); return d.toUTCString().slice(5,16)+' '+d.toISOString().slice(11,16); };
-const svDur=n=>n>=90?Math.round(n/60)+' min':n+' s';
+const svDur=n=>{ n=Math.round(n); if(n<90) return n+' s'; const m=Math.floor(n/60), r=n%60; return m+' min'+(r?' '+r+' s':''); };   // recording length, e.g. 15 min 2 s
 const svBand=r=>r.ais?`AIS band, ${(r.bin_hz/1000).toFixed(r.bin_hz<1000?3:2).replace(/\.?0+$/,'')} kHz bins`:`${r.f0_mhz.toFixed(1)}–${r.f1_mhz.toFixed(1)} MHz`;
 function svLevelTxt(r){ if(r.blank_pct>=50) return `<span class="bl">blank ${Math.round(r.blank_pct)}%</span>`;
   return r.ais?`A ${r.a_db==null?'–':r.a_db.toFixed(0)} · B ${r.b_db==null?'–':r.b_db.toFixed(0)} dB`:`act ${r.act_db==null?'–':r.act_db.toFixed(0)} dB`; }
 const svList=el('svList');
 // line 2: the geographic area under the ISS ground track; the original name, folder, length and band are in the tooltip
 const svRange=r=>{ const f=v=>(+v.toFixed(3)).toString(); return `${f(r.f0_mhz)}–${f(r.f1_mhz)} MHz`; };   // band the recording covers
-const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`;
-svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)}</span></div>`).join('');
+const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.seconds)} · ${svBand(r)}`+(r.story?`\n\n${r.story}`:'');
+svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<div class="st">${esc(r.story)}</div>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 function setSurveys(open){ el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
@@ -1032,7 +1063,8 @@ async function svPick(id){
   S.follow=true; el('follow').checked=true;                      // keep the ISS (and the ribbon under it) in view
   if(S.proj==='globe' && S.scale<2.5){ S.scale=2.5; makeProjection(); }
   centerOn(r.lon[0],r.lat[0]); baseDirty=true;
-  el('wfTitle').textContent=`${svFmt(r.t0)} UTC · ${r.area||r.label}`; el('wfTitle').title=svTip(r);
+  el('wfTitle').textContent=`${svFmt(r.t0)} UTC · ${r.area||r.label} · ${svDur(r.seconds)}`; el('wfTitle').title=svTip(r);
+  { const st=el('wfStory'), story=r.story||(SURV.find(x=>x.id===r.id)||{}).story; st.hidden=!story; st.querySelector('p').textContent=story||''; }
   if(isPhone()) setMenu(false);
   setPlaying(true); requestDraw();
 }
@@ -1367,6 +1399,7 @@ el('persist').onchange=e=>{ S.persist=+e.target.value; requestDraw(); };
 el('trail').onchange=e=>{ S.trail=+e.target.value; requestDraw(); };
 el('skip').onchange=e=>S.skip=e.target.checked;
 el('heading').onchange=e=>{ S.heading=e.target.checked; requestDraw(); };
+el('night').onchange=e=>{ S.night=e.target.checked; requestDraw(); };
 el('iss').onchange=e=>{ S.iss=e.target.checked; if(!S.iss){ ISSTXT=''; ictx.clearRect(0,0,W,H); } requestDraw(); };
 el('follow').onchange=e=>{ S.follow=e.target.checked; if(S.follow){ S.spin=false; el('spin').checked=false; } requestDraw(); };
 el('spin').onchange=e=>{ S.spin=e.target.checked; if(S.spin && S.follow){ S.follow=false; el('follow').checked=false; } spinHold=0; };
@@ -1387,7 +1420,7 @@ const tl=el('tl'), tlc=tl.getContext('2d'); let TW=0,TH=0;
 let histMax=1; { const day=new Float64Array(Math.ceil(NH/24)+1); for(let h=0;h<NH;h++) day[(h/24)|0]+=HIST[h]; for(const v of day) if(v>histMax) histMax=v; var DAY=day; }
 function drawTimeline(){
   const r=el('timeline').getBoundingClientRect(); TW=r.width; TH=r.height;
-  tl.width=TW*DPR; tl.height=TH*DPR; tlc.setTransform(DPR,0,0,DPR,0,0); tlc.clearRect(0,0,TW,TH);
+  const tdp=window.devicePixelRatio||1; tl.width=TW*tdp; tl.height=TH*tdp; tlc.setTransform(tdp,0,0,tdp,0,0); tlc.clearRect(0,0,TW,TH);
   tlc.fillStyle='#0d1526'; tlc.fillRect(0,0,TW,TH);
   const nd=DAY.length, bw=TW/nd;
   for(let d=0; d<nd; d++){ const v=DAY[d]; if(!v){ tlc.fillStyle='rgba(231,182,90,.16)'; tlc.fillRect(d*bw,0,Math.ceil(bw),TH); continue; }
@@ -1443,12 +1476,34 @@ const REC_WEBM=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
 const GIF_MAX_S=15, GIF_FPS=10, VID_MAX_S=180;
 function recType(list){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return ''; for(const t of list) if(MediaRecorder.isTypeSupported(t)) return t; return ''; }
 function recCanVideo(){ return !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream); }
-function recSize(fmt,small){   // even pixel size of the clip, keeping the globe's aspect ratio
+// Capture sizes: the globe is re-rendered at that many pixels (see resize), so the picture is sharp, not upscaled.
+// Video bit rates are set for detailed, moving maps (Chrome's default is a few Mbit/s, which smears the ships).
+const CAP_SIZES={screen:null,'1080':[1920,1080],'1440':[2560,1440],'2160':[3840,2160]};
+const CAP_RATE={'1080':16e6,'1440':28e6,'2160':50e6};
+const REC_MP4_HQ=['video/mp4;codecs=avc1.640033','video/mp4;codecs=avc1.640032','video/mp4;codecs=avc1.4D4033','video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4'];
+function capSet(res){ HQT=res||null; resize(); baseDirty=true; render(); }
+const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+async function snapPNG(key){
+  const res=CAP_SIZES[key]||null, btn=el('recSnap'); if(btn){ btn.disabled=true; btn.textContent='Rendering…'; }
+  try{
+    capSet(res); await nextFrame(); render(); await nextFrame();
+    if(satActive()){ for(let k=0;k<12;k++){ await new Promise(r=>setTimeout(r,150)); render(); } }   // let sharper tiles arrive
+    const w=res?res[0]:base.width, h=res?res[1]:base.height, c=document.createElement('canvas'); c.width=w; c.height=h;
+    composeTo(c.getContext('2d'),w,h);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const name='GLASS-AIS_'+new Date((T0+S.t)*1000).toISOString().slice(0,16).replace('T','_').replace(':','')+`UTC_${w}x${h}.png`;
+    const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),60000);
+    const note=el('recSnapNote'); if(note) note.textContent=`Saved ${name} (${(blob.size/1e6).toFixed(1)} MB).`;
+  } finally { capSet(null); requestDraw(); if(btn){ btn.disabled=false; btn.textContent='Save still (PNG)'; } }
+}
+function recSize(fmt,small,res){   // even pixel size of the clip, keeping the globe's aspect ratio
+  if(res && fmt!=='gif') return res;
   const sw=W*DPR, sh=H*DPR, lim=fmt==='gif'?(small?320:480):(small?640:1280), s=Math.min(1,lim/Math.max(sw,sh));
   return [Math.max(2,Math.round(sw*s/2)*2), Math.max(2,Math.round(sh*s/2)*2)];
 }
-function recCompose(){
-  const x=REC.x, w=REC.c.width, h=REC.c.height;
+function recCompose(){ composeTo(REC.x,REC.c.width,REC.c.height); }
+function composeTo(x,w,h){
   x.globalAlpha=1; x.fillStyle='#0b1220'; x.fillRect(0,0,w,h);
   const sw=base.width, sh=base.height; if(!sw||!sh) return;
   const s=Math.min(w/sw,h/sh), dw=sw*s, dh=sh*s, ox=(w-dw)/2, oy=(h-dh)/2;   // fit (the window may turn while recording)
@@ -1474,21 +1529,29 @@ function recOpen(){
     ${mp4?'':`<label><input type="radio" name="recFmt" value="webm" ${webm?'':'disabled'} ${def==='webm'?'checked':''}> WebM${webm?'':' · not available in this browser'}</label>`}
     <label><input type="radio" name="recFmt" value="gif" ${def==='gif'?'checked':''}> GIF · short clips, up to ${GIF_MAX_S} s</label>
     <label title="Smaller files are easier to send as a picture message (MMS)"><input type="checkbox" id="recSmall"> Small file (for picture messages)</label>
-    </div><div class="btns"><button class="primary" id="recGo">● Start recording</button><button id="recCancel">Cancel</button></div>`);
+    <label title="The globe is drawn again at this size, whatever the window size, so the picture is sharp. Video bit rate: 16 Mbit/s at 1080p, 28 at 1440p, 50 at 4K. Larger sizes need a fast computer; 4K video suits a desktop.">Size <select id="recRes">
+      <option value="screen" ${COARSE?'selected':''}>Screen (${Math.round(W*(window.devicePixelRatio||1))}×${Math.round(H*(window.devicePixelRatio||1))})</option>
+      <option value="1080" ${COARSE?'':'selected'}>1080p (1920×1080)</option><option value="1440">1440p (2560×1440)</option><option value="2160">4K (3840×2160)</option></select></label>
+    </div><div class="btns"><button class="primary" id="recGo">● Start recording</button><button id="recSnap" title="Save the globe as it is now as a PNG picture at the chosen size">Save still (PNG)</button><button id="recCancel">Cancel</button></div>
+    <div class="note" id="recSnapNote"></div>`);
   el('recX').onclick=el('recCancel').onclick=()=>recPanel('');
-  el('recGo').onclick=()=>{ const f=(document.querySelector('input[name=recFmt]:checked')||{}).value||def; recStart(f,el('recSmall').checked); };
+  el('recSnap').onclick=()=>snapPNG(el('recRes').value);
+  el('recGo').onclick=()=>{ const f=(document.querySelector('input[name=recFmt]:checked')||{}).value||def, k=el('recRes').value;
+    recStart(f,el('recSmall').checked,f==='gif'||el('recSmall').checked?null:k); };
 }
-function recStart(fmt,small){
+function recStart(fmt,small,key){
   recPanel(''); if(REC.url){ URL.revokeObjectURL(REC.url); REC.url=''; }
-  const [w,h]=recSize(fmt,small), c=document.createElement('canvas'); c.width=w; c.height=h;
+  const res=key?CAP_SIZES[key]:null; if(res) capSet(res);
+  const [w,h]=recSize(fmt,small,res), c=document.createElement('canvas'); c.width=w; c.height=h;
   Object.assign(REC,{on:true,fmt,small,c,x:c.getContext('2d',{willReadFrequently:fmt==='gif'}),t0:performance.now(),chunks:[],gif:null,blob:null,
     name:'GLASS-AIS_'+new Date((T0+S.t)*1000).toISOString().slice(0,16).replace('T','_').replace(':','')+'UTC'});
   recCompose();
   if(fmt==='gif'){ REC.gif={w,h,frames:[],pal:null,lut:null,last:-1e9}; }
   else { const type=fmt==='mp4'?recType(REC_MP4):recType(REC_WEBM);
     try{ const st=c.captureStream(30);
-      REC.mr=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:Math.round(Math.min(small?1.5e6:6e6,Math.max(6e5,w*h*30*0.1)))});
-    }catch(e){ REC.on=false; recPanel(`<button class="x" id="recX" aria-label="Close">✕</button>Recording could not start in this browser (${e.message}). Try GIF.`); el('recX').onclick=()=>recPanel(''); return; }
+      const hqType=res&&fmt==='mp4'?recType(REC_MP4_HQ):'';
+      REC.mr=new MediaRecorder(st,{mimeType:hqType||type,videoBitsPerSecond:res?CAP_RATE[key]:Math.round(Math.min(small?1.5e6:6e6,Math.max(6e5,w*h*30*0.1)))});
+    }catch(e){ REC.on=false; if(HQT){ capSet(null); requestDraw(); } recPanel(`<button class="x" id="recX" aria-label="Close">✕</button>Recording could not start in this browser (${e.message}). Try GIF.`); el('recX').onclick=()=>recPanel(''); return; }
     REC.ext=type.startsWith('video/mp4')?'mp4':'webm';
     REC.mr.ondataavailable=e=>{ if(e.data&&e.data.size) REC.chunks.push(e.data); };
     REC.mr.onstop=()=>recDone(new Blob(REC.chunks,{type:REC.ext==='mp4'?'video/mp4':'video/webm'}));
@@ -1504,6 +1567,7 @@ function recStart(fmt,small){
 }
 function recStop(){
   if(!REC.on) return; REC.on=false; cancelAnimationFrame(REC.raf); REC.dur=(performance.now()-REC.t0)/1000;
+  if(HQT){ capSet(null); requestDraw(); }
   el('recBar').classList.remove('on'); el('recBtn').classList.remove('on'); el('recBtn').title='Record the globe as a video clip';
   if(REC.gif){ REC.ext='gif'; recPanel('<b>Making the GIF…</b> <span id="recProg">0%</span>'); gifEncode(REC.gif,p=>{ const q=el('recProg'); if(q) q.textContent=Math.round(p*100)+'%'; }).then(b=>recDone(new Blob([b],{type:'image/gif'}))); }
   else { recPanel('<b>Finishing the clip…</b>'); try{ REC.mr.stop(); }catch(e){ recDone(new Blob(REC.chunks,{type:'video/'+REC.ext})); } }
@@ -1713,7 +1777,7 @@ applyPhone();
 el('subtitle').textContent=`CRC-validated, de-duplicated, GPS→UTC corrected · ${D.n.toLocaleString()} fixes (≤1 per ship per ${M.thin_minutes} min${D.vr?', AIVDM files plus the checked GLASS Data Log':''}) · ${NS.toLocaleString()} tracks · ${D.days[0]} → ${D.days[D.days.length-1]}`;
 requestDraw();
 async function loadChunk(c){
-  const [buf, meta]=await Promise.all([getBuf(c.bin), fetch(c.meta).then(r=>r.json())]);
+  const [buf, meta]=await Promise.all([getBuf(c.bin), getJSON(c.meta)]);
   const ntr=c.ntracks, n=c.nfix; let o=0;
   const ls=new Uint32Array(buf,o,ntr+1); o+=4*(ntr+1);
   const dt=new Uint32Array(buf,o,n); o+=4*n; const dla=new Int32Array(buf,o,n); o+=4*n; const dlo=new Int32Array(buf,o,n); o+=4*n;

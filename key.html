@@ -69,9 +69,9 @@
 </ul>
 <dl>
 <dt>Unidentified positions</dt>
-<dd>Data Log positions with no ship ID, or whose ID is not a ship's MMSI. They are real receptions, but they can't be tied to a ship. Switch them on in the <i>GLASS Data Log</i> panel: they appear as small squares, coloured by virtual radio, that fade over the last 1, 6 or 24 hours. There are 117,741 of them, 58% of them on 13–27 Sep 2016, before the ship lists begin.</dd>
+<dd>Data Log positions with no ship ID, or whose ID is not a ship's MMSI. They are real receptions, but they can't be tied to a ship. Switch them on in the <i>GLASS Data Log</i> panel: they appear as small squares, coloured by virtual radio, that fade over the last 1, 6 or 24 hours. There are 120,561 of them, 58% of them on 13–27 Sep 2016, before the ship lists begin.</dd>
 <dt>Unverified positions</dt>
-<dd>Every Data Log position was checked against the ISS footprint: positions heard within ±30 s of each other must lie within 2,700 km of their common centre. If fewer than 5 other positions were heard close enough in time, the check widens to ±120 s and 3,600 km. If there are still fewer than 5, the position can't be checked and is <b>unverified</b>. The 13,208 unverified positions are <b>kept out of the viewer</b> but saved in the output files.</dd>
+<dd>Every Data Log position was checked against the ISS footprint: it must lie within 2,700 km of the point under the ISS at the second it was heard (the ISS track covers the whole Data Log period). So no position is left <b>unverified</b>. (An earlier build compared positions with each other instead and kept 13,208 it could not check out of the viewer.)</dd>
 <dt>Virtual-radio filter</dt>
 <dd>The VR 0–7 checkboxes filter the unidentified squares. They also hide ships whose current fix is a Data Log fix from an unchecked radio. Raw and Processed fixes have no virtual radio and are never hidden by this filter.</dd>
 </dl>
@@ -81,7 +81,7 @@
 <dt>Dot</dt><dd>A ship, coloured by type. A ship appears at its first fix. Between fixes it <b>glides</b> along the shortest path at constant speed. That path is a great circle, unless a <a href="#predicted">predicted stretch</a> takes it around land.</dd>
 <dt>Filled dot / hollow ring</dt><dd>With <i>Interpolated = hollow</i> on, a filled dot means the ship is at a received fix (within a few minutes); a hollow ring means its position is interpolated between two fixes.</dd>
 <dt>Heading tick</dt><dd>When zoomed in, a short line shows the ship's reported course.</dd>
-<dt>Trail</dt><dd>The line behind a ship shows where it went during the chosen trail time (1 h – 24 h). It covers only that time. A hop from an older fix is drawn back only to where the ship was when the window began.</dd>
+<dt>Trail</dt><dd>The line behind a ship shows where it went during the chosen trail time (1 h – 24 h). It covers only that time. A hop from an older fix is drawn back only to where the ship was when the window began. The line fades along the tail: brightest at the ship, fading away toward the start of the window.</dd>
 <dt>Faded ship</dt><dd>Drawn dimmer when it is parked after its final fix, or bridging a gap of more than 24 hours between fixes. Its position is then old or a guess.</dd>
 <dt>After final fix: keep / hide after 1 day / hide after 7 days</dt><dd>What happens to a ship after its last fix in the data. <i>Keep</i> leaves it parked (faded) at its last known position for the rest of the period. <i>Hide after 1 day</i> removes it 24 hours after its last fix, so the globe shows only ships heard recently. <i>Hide after 7 days</i> waits a week.</dd>
 <dt>Selected ship</dt><dd>Click or tap a ship to see its details and its whole track: white for recorded movement, magenta dotted for predicted stretches. The info panel shows its name, MMSI, IMO, call sign, type, speed (SOG, speed over ground) and course (COG, course over ground), the time of the fix and the fix's source. It also links to ShipSpotting photos for its IMO or MMSI.</dd>
@@ -122,13 +122,13 @@
 <li>When no acceptable route exists, the hop is left as a <b>gap</b>: only the two fixes are drawn as dots, with no line, and the ship waits at its fix instead of gliding.</li>
 <li>Hops from a port fix that the land map puts on land are also gaps, when their straight line would cross more than 100 km of dry land.</li>
 <li>Some hops keep their straight line: hops through a known canal (Suez, Panama, Kiel and others), hops that only pass a small island, and hops from a fix in a river, port or fjord that the 1:10 million coastline doesn't resolve (unless they cross more than 100 km of dry land, as above). The coastline data is too coarse for those waterways.</li>
-<li>Untick <i>Predicted stretches</i> to treat every such hop as a gap.</li>
+<li>Untick <i>Sea routes</i> to treat every such hop as a gap.</li>
 </ul>
 <p>Of 241,167 hops whose straight line crosses land, 167,142 got a predicted stretch and about 70,000 are gaps. The rest are canal or island hops, which keep the straight line.</p>
 
 <h2 id="dropped">Dropped, suspect and conflicting fixes</h2>
 <dl>
-<dt>Dropped (suspect) fixes</dt><dd>Every fix was checked against the ISS position at its timestamp. A fix more than 2,700 km from the point under the ISS can't have been heard by GLASS at that moment (its radio horizon is about 2,230 km), so it is wrong: usually a bad GPS position on the ship or a misused ID. A fix that needs more than 60 knots both to arrive from the previous fix and to leave for the next is also wrong. 792 fixes were dropped this way (781 outside the footprint, 11 for speed). They are kept in <code>suspect_fixes.csv.gz</code>, not shown. Fixes from before the ISS track begins could only get the speed check.</dd>
+<dt>Dropped (suspect) fixes</dt><dd>Every fix was checked against the ISS position at its timestamp. A fix more than 2,700 km from the point under the ISS can't have been heard by GLASS at that moment (its radio horizon is about 2,230 km), so it is wrong: usually a bad GPS position on the ship or a misused ID. A fix that needs more than 60 knots both to arrive from the previous fix and to leave for the next is also wrong. 791 fixes were dropped this way (780 outside the footprint, 11 for speed). They are kept in <code>suspect_fixes.csv.gz</code>, not shown. The ISS track covers the whole period, so every fix got both checks.</dd>
 <dt>Conflicting hops</dt><dd>117 hops on 78 tracks still need more than 60 knots, and nothing tells which end is wrong: two-fix tracks, or two bad fixes in a row. Both fixes are kept and shown as dots, with <b>no line between them</b>, and the ship doesn't glide across.</dd>
 </dl>
 
@@ -170,7 +170,8 @@
 </dl>
 
 <h2 id="surveys">Spectrum surveys, waterfalls and bands</h2>
-<p>Besides decoding AIS, the payload could record the raw radio spectrum for a few minutes as the station flew over an area: a <b>spectrum survey</b>. The <i>Spectrum surveys</i> list holds 25 recordings, each named by the area under the ISS during the recording. Six recordings that were more than 70% blank are left out of the viewer.</p>
+<p>Besides decoding AIS, the payload could record the raw radio spectrum for a few minutes as the station flew over an area: a <b>spectrum survey</b>. The <i>Spectrum surveys</i> list holds 25 recordings. Each entry shows its start time (UTC), the area under the ISS during the recording, the band it covers and its <b>length</b>: how long the recording ran, from its first to its last capture, e.g. "161.95–162.05 MHz · 15 min 2 s". The length is also in the waterfall's title. Six recordings that were more than 70% blank are left out of the viewer.</p>
+<p>Each recording also has a short <b>story</b>, shown under the entry once you pick it, in its tooltip and under <i>About this recording</i> in the waterfall. It gives the length and the sea under the ISS. It also says how busy AIS channels A and B were: the share of spectra in which the channel stood at least 6 dB above the noise floor. A channel that is busy in more than about a third of the spectra is rarely quiet, so bursts from many ships pile on top of each other and most can't be decoded. Steady tones on a channel and steady carriers elsewhere in the band point to other transmitters or interference. The 7 December 2016 "S China Sea" 1 MHz recording also caught a keyed, Morse-like pulse signal near 162.35 MHz. It was identified at the time as a beacon on a CubeSat below the ISS; that can't be confirmed from the data. These figures are automatic measurements, not hand checks.</p>
 <p>Picking one starts playback in real time, follows the ISS and opens the <b>waterfall</b>:</p>
 <ul>
 <li><b>Waterfall:</b> frequency runs across, time runs down (newest at the top), and colour shows signal strength above the noise floor, from dark (none) to bright (strong). AIS bursts show as short bright dashes at 161.975 MHz (AIS 1) and 162.025 MHz (AIS 2). Steady vertical lines are continuous transmitters or interference, and wide smears are noise.</li>
@@ -186,8 +187,9 @@
 <dt>Speed</dt><dd>How much data time passes per real second, from real time up to 1 day per second.</dd>
 <dt>Skip data gaps when playing</dt><dd>Jumps over hours and days with no data.</dd>
 <dt>Heading ticks when zoomed</dt><dd>Shows each ship's course as a short tick.</dd>
-<dt>Predicted stretches</dt><dd>Turns the sea-route predictions on or off (<a href="#predicted">above</a>).</dd>
+<dt>Sea routes</dt><dd>Keeps predicted ship paths from crossing land by drawing the magenta predicted stretches; untick to show such hops as gaps. Separate from the <i>Shipping lanes</i> menu (<a href="#predicted">above</a>).</dd>
 <dt>Interpolated = hollow</dt><dd>Hollow rings for ships between fixes (<a href="#dots">above</a>).</dd>
+<dt>Day–night</dt><dd>Shades the side of the Earth in darkness at the time shown. The shading deepens in steps through civil, nautical and astronomical twilight (sun 6°, 12° and 18° below the horizon), and a thin gold line marks the terminator, where the sun is on the horizon. Off by default.</dd>
 <dt>ISS / Follow ISS / Auto-rotate</dt><dd>Show the station, keep it centred, or slowly spin the globe.</dd>
 <dt>Find ship</dt><dd>Search by name, MMSI, IMO number or call sign; picking a result jumps to the ship.</dd>
 <dt>On phones</dt><dd>The filters, search, surveys, Data Log and shipping lanes are in the ☰ menu; ? shows a short help.</dd>
@@ -195,6 +197,7 @@
 
 <h2 id="record">Recording a clip</h2>
 <p><b>Rec</b> records the globe only: ships, ISS and orbit, with no buttons or menus. The date and time are burned into a corner. It saves MP4 (H.264) where the browser can record it, which plays in iPhone and Android messages, and WebM otherwise. GIF is offered for clips of up to 15 seconds. On phones the finished clip can be shared directly.</p>
+<p><b>Size</b> (in the Rec panel) sets the picture size for demonstrations: Screen, 1080p (1920×1080), 1440p (2560×1440) or 4K (3840×2160). The globe is drawn again at that size, whatever the size of the window, so it stays sharp; if the window's shape differs, the picture is fitted with dark bars. Video at these sizes is recorded at a high bit rate (16, 28 or 50 Mbit/s) as MP4 in Chrome. <b>Save still (PNG)</b> saves the globe as it is now as a PNG at the chosen size. Large sizes need a fast computer: 4K video can drop frames on a slow one.</p>
 
 <h2 id="time">Times and dates</h2>
 <p>All times are <b>UTC</b>. The payload stamped messages in GPS time, which in 2016 ran 17 seconds ahead of UTC and from 1 January 2017 ran 18 seconds ahead (leap seconds). All times were converted. The clock top right shows the current playback time and the day number within the data period.</p>
