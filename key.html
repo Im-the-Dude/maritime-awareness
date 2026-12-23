@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Key / glossary · GLASS / Maritime Awareness Payload</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← Back to the globe</a><a href="about.html">About the payload</a></nav>
+<main>
+<h1>Key / glossary</h1>
+<p class="lede">What everything in the globe viewer means, in plain language. Each entry describes how this project's own data and scripts actually work.</p>
+<ol class="toc">
+<li><a href="#data">Where the ship positions come from</a></li>
+<li><a href="#crc">"Raw signal, CRC verified"</a></li>
+<li><a href="#processed">"Original Processed only"</a></li>
+<li><a href="#datalog">GLASS Data Log, unidentified and unverified positions</a></li>
+<li><a href="#dots">Ship dots, trails and faded ships</a></li>
+<li><a href="#types">Vessel types and colours</a></li>
+<li><a href="#ids">MMSI, IMO, call sign; shared and default IDs</a></li>
+<li><a href="#predicted">Predicted stretches (magenta) and gaps</a></li>
+<li><a href="#dropped">Dropped, suspect and conflicting fixes</a></li>
+<li><a href="#lanes">Sea routes, shipping lanes and chokepoints</a></li>
+<li><a href="#insights">Insights panel</a></li>
+<li><a href="#timeline">Timeline bar colours</a></li>
+<li><a href="#iss">ISS, its track and its footprint</a></li>
+<li><a href="#surveys">Spectrum surveys, waterfalls and bands</a></li>
+<li><a href="#controls">Display options</a></li>
+<li><a href="#record">Recording a clip</a></li>
+<li><a href="#time">Times and dates</a></li>
+</ol>
+
+<h2 id="data">Where the ship positions come from</h2>
+<p>Ships broadcast <b>AIS</b> (Automatic Identification System) messages on two VHF channels: AIS 1 on 161.975 MHz and AIS 2 on 162.025 MHz. Position reports carry the ship's ID, position, speed and course; other messages carry its name, call sign, IMO number and type. GLASS heard these from the International Space Station and decoded them on board (see <a href="about.html">About the payload</a>). Every dot on the globe is a <b>fix</b>: one received position report. There are three sources:</p>
+<table>
+<tr><th>Source</th><th>Dates</th><th>What it is</th></tr>
+<tr><td>Raw signal (AIVDM files)</td><td>15 Oct – 21 Nov 2016, 1 Jan – 8 Jun 2017</td><td>The decoded messages exactly as the payload sent them down, decoded again from scratch for this viewer. The main source.</td></tr>
+<tr><td>Original Processed output</td><td>22 Nov – 31 Dec 2016</td><td>The project's own processed tables, used only for days with no raw file.</td></tr>
+<tr><td>GLASS Data Log</td><td>13 Sep 2016 – 17 Jan 2017</td><td>Positions the team logged per virtual radio; adds ship tracks from 28 Sep 2016.</td></tr>
+</table>
+<p>Before display, the positions are cleaned:</p>
+<ul>
+<li>Exact duplicate copies are removed. On some days up to 70% of rows were duplicates.</li>
+<li>Placeholder rows, impossible positions (91°/181°, 0°/0°) and spreadsheet errors are removed.</li>
+<li>Times are converted from GPS time to UTC (see <a href="#time">Times and dates</a>).</li>
+<li>The viewer keeps at most <b>one fix per ship per 10 minutes</b>; the web copy keeps one per 20 minutes. That is plenty for drawing tracks.</li>
+</ul>
+
+<h2 id="crc">"Raw signal, CRC verified"</h2>
+<p>Every AIS message ends with a 16-bit check value, the <b>CRC</b> (cyclic redundancy check, the HDLC frame check sequence). The sender computes it from the message bits. If even one bit is changed on the way, by noise or by another ship transmitting at the same moment, the receiver's recomputed value no longer matches. The payload kept only messages whose CRC matched.</p>
+<p>The raw files still hold that check value at the end of each message (cut to a 6-bit character boundary). This project recomputed it for all 4.01 million real messages, and <b>every one passes</b>. "Raw signal, CRC verified" therefore means the fix comes from a message whose bits are known to be exactly what the ship sent. The standard name for these text-encoded AIS messages is <b>AIVDM</b> ("!AIVDM" sentences). The raw files hold just their payload part, with the original NMEA checksum field stripped, so the CRC is the check that counts here.</p>
+
+<h2 id="processed">"Original Processed only"</h2>
+<p>For 22 Nov – 31 Dec 2016 no raw signal file survives, only the project's original processed output. Those fixes are shown and labelled <i>"Source: original Processed output (no raw signal file)"</i> in the ship's info panel, and the timeline marks those days in brown.</p>
+<ul>
+<li>They <b>cannot be CRC-checked</b>, because the processed tables kept the decoded values, not the message bits.</li>
+<li>Where both exist, the original processing decoded at least 99.98% of fields the same way as this project, so they are probably sound.</li>
+<li>They were cleaned the same way: invalid positions and outliers removed, and times converted from GPS time to UTC.</li>
+</ul>
+
+<h2 id="datalog">GLASS Data Log, unidentified and unverified positions</h2>
+<p>The <b>GLASS Data Log</b> holds positions the team logged from the payload's eight <b>virtual radios</b>, VR 0–7: independent receive chains in the software-defined radio. It comes as rolling 72-hour "last heard" lists per ship, plus raw position lists with no ship ID. In the viewer, Data Log fixes:</p>
+<ul>
+<li>are labelled <i>"Source: GLASS Data Log · virtual radio N"</i>;</li>
+<li>have no speed or course (shown as n/a);</li>
+<li>are only added where they don't repeat a fix the viewer already has from the raw files;</li>
+<li>are marked by the thin violet line under the timeline, on the days that have them.</li>
+</ul>
+<dl>
+<dt>Unidentified positions</dt>
+<dd>Data Log positions with no ship ID, or whose ID is not a ship's MMSI. They are real receptions, but they can't be tied to a ship. Switch them on in the <i>GLASS Data Log</i> panel: they appear as small squares, coloured by virtual radio, that fade over the last 1, 6 or 24 hours. There are 117,741 of them, 58% of them on 13–27 Sep 2016, before the ship lists begin.</dd>
+<dt>Unverified positions</dt>
+<dd>Every Data Log position was checked against the ISS footprint: positions heard within ±30 s of each other must lie within 2,700 km of their common centre. If fewer than 5 other positions were heard close enough in time, the check widens to ±120 s and 3,600 km. If there are still fewer than 5, the position can't be checked and is <b>unverified</b>. The 13,208 unverified positions are <b>kept out of the viewer</b> but saved in the output files.</dd>
+<dt>Virtual-radio filter</dt>
+<dd>The VR 0–7 checkboxes filter the unidentified squares. They also hide ships whose current fix is a Data Log fix from an unchecked radio. Raw and Processed fixes have no virtual radio and are never hidden by this filter.</dd>
+</dl>
+
+<h2 id="dots">Ship dots, trails and faded ships</h2>
+<dl>
+<dt>Dot</dt><dd>A ship, coloured by type. A ship appears at its first fix. Between fixes it <b>glides</b> along the shortest path at constant speed. That path is a great circle, unless a <a href="#predicted">predicted stretch</a> takes it around land.</dd>
+<dt>Filled dot / hollow ring</dt><dd>With <i>Interpolated = hollow</i> on, a filled dot means the ship is at a received fix (within a few minutes); a hollow ring means its position is interpolated between two fixes.</dd>
+<dt>Heading tick</dt><dd>When zoomed in, a short line shows the ship's reported course.</dd>
+<dt>Trail</dt><dd>The line behind a ship shows where it went during the chosen trail time (1 h – 24 h). It covers only that time. A hop from an older fix is drawn back only to where the ship was when the window began.</dd>
+<dt>Faded ship</dt><dd>Drawn dimmer when it is parked after its final fix, or bridging a gap of more than 24 hours between fixes. Its position is then old or a guess.</dd>
+<dt>After final fix: keep / hide after 1 day / hide after 7 days</dt><dd>What happens to a ship after its last fix in the data. <i>Keep</i> leaves it parked (faded) at its last known position for the rest of the period. <i>Hide after 1 day</i> removes it 24 hours after its last fix, so the globe shows only ships heard recently. <i>Hide after 7 days</i> waits a week.</dd>
+<dt>Selected ship</dt><dd>Click or tap a ship to see its details and its whole track: white for recorded movement, magenta dotted for predicted stretches. The info panel shows its name, MMSI, IMO, call sign, type, speed (SOG, speed over ground) and course (COG, course over ground), the time of the fix and the fix's source. It also links to ShipSpotting photos for its IMO or MMSI.</dd>
+</dl>
+
+<h2 id="types">Vessel types and colours</h2>
+<p>A ship's type comes from the <b>ship type code</b> (0–99) it broadcasts in its static messages (AIS message types 5 and 24). The project's ship lists fill it in where the ship never sent one. The viewer groups the codes like this:</p>
+<table>
+<tr><th>Group</th><th>AIS ship type codes</th><th>Includes</th></tr>
+<tr><td><span class="sw" style="background:#4fb3ff"></span>Cargo</td><td>70–79</td><td>container ships, bulk carriers, general cargo, car carriers</td></tr>
+<tr><td><span class="sw" style="background:#ff6b5e"></span>Tanker</td><td>80–89</td><td>oil, chemical and gas tankers</td></tr>
+<tr><td><span class="sw" style="background:#c18cff"></span>Passenger</td><td>60–69</td><td>cruise ships, ferries</td></tr>
+<tr><td><span class="sw" style="background:#ffd24a"></span>Fishing</td><td>30</td><td>fishing vessels</td></tr>
+<tr><td><span class="sw" style="background:#ff9f40"></span>Tug/Tow</td><td>31, 32 (towing), 52 (tug)</td><td></td></tr>
+<tr><td><span class="sw" style="background:#00f0ff"></span>High-speed craft</td><td>40–49</td><td>fast ferries, hydrofoils</td></tr>
+<tr><td><span class="sw" style="background:#5be3a6"></span>Sailing/Pleasure</td><td>36 (sailing), 37 (pleasure craft)</td><td></td></tr>
+<tr><td><span class="sw" style="background:#9be35b"></span>Special/Service</td><td>33 dredging, 34 diving, 35 military, 50 pilot, 51 search and rescue, 53 port tender, 54 anti-pollution, 55 law enforcement, 58 medical transport, 59 non-combatant</td><td></td></tr>
+<tr><td><span class="sw" style="background:#b9c4d6"></span>Other</td><td>any other code: 0 ("not available"), 1–29, 38–39, 56–57, 90–99 (other types, reserved, wing-in-ground)</td><td>Many of these broadcast 0, i.e. the type was never set.</td></tr>
+<tr><td><span class="sw" style="background:#7f8ea8"></span>Unknown (Class B)</td><td>no type received; the ship uses Class B AIS</td><td>Class B is the lower-power AIS used by small craft (messages 18, 19 and 24), mostly leisure and fishing boats</td></tr>
+<tr><td><span class="sw" style="background:#a7b3c9"></span>Unknown</td><td>no static message (and so no type) ever decoded</td><td>Many ships send their static message rarely, and GLASS may never have decoded it.</td></tr>
+</table>
+<p>For the Processed-only days, the project's own type abbreviations (e.g. TNK, FSH, TUG, HSC, PLT) were mapped into the same groups. The legend's numbers count the ships of each group on screen now. Untick a group to hide it.</p>
+
+<h2 id="ids">MMSI, IMO, call sign; shared and default IDs</h2>
+<dl>
+<dt>MMSI</dt><dd>Maritime Mobile Service Identity: the 9-digit number every AIS transmitter sends, and the key the viewer tracks ships by. Ships' MMSIs run 201000000–775999999; the first three digits give the flag country.</dd>
+<dt>IMO number</dt><dd>A permanent 7-digit hull number for larger seagoing ships. It stays with the ship when name, flag or MMSI change.</dd>
+<dt>Call sign</dt><dd>The ship's radio call sign.</dd>
+<dt>Shared or default MMSIs</dt><dd>Some transponders are never set up properly and broadcast a default ID (0, 1, 123456789, 1193046, 999999999…), or several vessels copy the same MMSI. Taken at face value, one "ship" would jump around the world. The cleaning splits such an ID into separate, physically consistent tracks, shown as e.g. <code>0-3</code>. Those tracks are real receptions but not reliably one vessel. The insights leave them out.</dd>
+<dt>Unidentified</dt><dd>A position with no ship ID: see <a href="#datalog">GLASS Data Log</a>. Ships with no name are shown as "(no name broadcast)". They are identified by MMSI but never had their name decoded.</dd>
+</dl>
+
+<h2 id="predicted">Predicted stretches (magenta) and gaps</h2>
+<p>GLASS heard a ship only when the ISS passed within range, and not every time even then, so fixes are often hours or days apart. Between two fixes the viewer moves the ship along the shortest path. Where that straight path would cross land, a <b>predicted stretch</b> replaces it: a route through water, worked out offline (<code>scripts/sea_routes.py</code>) on a published network of shipping routes, the MARNET network used by the <i>searoute</i> package.</p>
+<ul>
+<li>Predicted stretches are <b>never recorded data</b>. They are drawn as a dotted magenta line, labelled "predicted" on the selected ship's track, and the ship glides along them at constant speed.</li>
+<li>A predicted stretch is <b>never drawn across land</b>. A route is rejected if it still crosses more than 3 km of land in a row (canals and the St Lawrence Seaway excepted). It is also rejected if the ship would need more than 30 knots to sail it in the time between the two fixes, if it doesn't at least halve the land the straight line crosses, if no route was found, or if it is more than 8 times the straight distance and over 300 km longer.</li>
+<li>When no acceptable route exists, the hop is left as a <b>gap</b>: only the two fixes are drawn as dots, with no line, and the ship waits at its fix instead of gliding.</li>
+<li>Hops from a port fix that the land map puts on land are also gaps, when their straight line would cross more than 100 km of dry land.</li>
+<li>Some hops keep their straight line: hops through a known canal (Suez, Panama, Kiel and others), hops that only pass a small island, and hops from a fix in a river, port or fjord that the 1:10 million coastline doesn't resolve (unless they cross more than 100 km of dry land, as above). The coastline data is too coarse for those waterways.</li>
+<li>Untick <i>Predicted stretches</i> to treat every such hop as a gap.</li>
+</ul>
+<p>Of 241,167 hops whose straight line crosses land, 167,142 got a predicted stretch and about 70,000 are gaps. The rest are canal or island hops, which keep the straight line.</p>
+
+<h2 id="dropped">Dropped, suspect and conflicting fixes</h2>
+<dl>
+<dt>Dropped (suspect) fixes</dt><dd>Every fix was checked against the ISS position at its timestamp. A fix more than 2,700 km from the point under the ISS can't have been heard by GLASS at that moment (its radio horizon is about 2,230 km), so it is wrong: usually a bad GPS position on the ship or a misused ID. A fix that needs more than 60 knots both to arrive from the previous fix and to leave for the next is also wrong. 792 fixes were dropped this way (781 outside the footprint, 11 for speed). They are kept in <code>suspect_fixes.csv.gz</code>, not shown. Fixes from before the ISS track begins could only get the speed check.</dd>
+<dt>Conflicting hops</dt><dd>117 hops on 78 tracks still need more than 60 knots, and nothing tells which end is wrong: two-fix tracks, or two bad fixes in a row. Both fixes are kept and shown as dots, with <b>no line between them</b>, and the ship doesn't glide across.</dd>
+</dl>
+
+<h2 id="lanes">Sea routes, shipping lanes and chokepoints</h2>
+<p>Several different things get called "sea routes". The viewer uses three of them:</p>
+<dl>
+<dt>Shipping lanes (the <i>Shipping lanes</i> menu)</dt><dd>White lines showing the world's main shipping routes, from Benden (2022), <i>Global Shipping Lanes</i> (<a href="https://doi.org/10.5281/zenodo.6361763" target="_blank" rel="noopener">doi:10.5281/zenodo.6361763</a>). That dataset is georeferenced from the CIA's <i>Map of the World's Oceans</i> (2012). Its three classes, <b>Major</b> (solid, brightest), <b>Middle</b> and <b>Minor</b> (dashed), rank how important a route is; that only roughly follows traffic. These are cartographic summaries, not legal or charted routes.</dd>
+<dt>Chokepoints</dt><dd>Narrow passages that a large share of world shipping must pass through. The menu lists the eight "world oil transit chokepoints" of the U.S. Energy Information Administration: Hormuz, Malacca, Suez, Bab el-Mandeb, the Danish and Turkish Straits, Panama and the Cape of Good Hope. It adds the Strait of Gibraltar and the Dover Strait, two of the busiest straits. Click one to fly there.</dd>
+<dt>Trade routes (industry names)</dt><dd>The shipping industry names routes by the markets they join, such as "Asia–Europe", "transpacific", "transatlantic" or "intra-Asia". These are commercial groupings of services, not lines on a chart: one trade can use several lanes. The viewer doesn't draw them.</dd>
+<dt>Traffic separation schemes (IMO)</dt><dd>Formal one-way lane systems in busy or narrow waters, such as the Dover Strait, Gibraltar, Singapore Strait or the approaches to major ports. The International Maritime Organization adopts them, ships must follow them (COLREGs Rule 10), and nautical charts show them. They are much smaller-scale than the lanes above and are not drawn in the viewer. "IMO TSS" next to a chokepoint means one exists there.</dd>
+<dt>Predicted stretches</dt><dd>The magenta water routes that bridge a ship's fixes across land: <a href="#predicted">see above</a>. They are computed on a separate routing network, not from the lanes in the menu.</dd>
+</dl>
+
+<h2 id="insights">Insights panel</h2>
+<p>Findings mined from the data (<code>scripts/build_insights.py</code>). Clicking an item flies the globe to that place and time. Each tab says how it was worked out:</p>
+<ul>
+<li><b>Dark ships:</b> ships that went quiet for 3–30 days and reappeared at least 500 km away, while GLASS kept hearing other ships along their way. A white dashed line joins "last seen" and "reappeared". It is not the route.</li>
+<li><b>Signal clashes:</b> where GLASS decoded the smallest share of the ships known to be under it. That is the signature of message collisions: too many ships transmitting at once, so their messages overlap and fail the CRC. Strong radio interference would look the same. Cells are placed where the ISS was, not where the ships were.</li>
+<li><b>Busiest lanes:</b> where GLASS heard the most different ships. Seas with heavy collisions, such as Europe and East Asia, are under-counted.</li>
+</ul>
+
+<h2 id="timeline">Timeline bar colours</h2>
+<table>
+<tr><th>Colour</th><th>Meaning</th></tr>
+<tr><td><span class="bar" style="background:#2f5f93"></span>blue bar</td><td>A day with raw-signal (CRC-verified) data. Bar height grows with the number of fixes that day (square-root scale).</td></tr>
+<tr><td><span class="bar" style="background:#9a7a3a"></span>brown bar</td><td>A day covered only by the original Processed output (22 Nov – 31 Dec 2016).</td></tr>
+<tr><td><span class="bar" style="background:rgba(231,182,90,.3)"></span>faint grey-amber band</td><td>A day with <b>no data at all</b>. With <i>Skip data gaps when playing</i> on, playback jumps over these days, and a note says when the globe is showing a no-data time.</td></tr>
+<tr><td><span class="bar" style="background:#b98cff;height:3px"></span>violet line along the bottom</td><td>A day with GLASS Data Log positions.</td></tr>
+<tr><td><span class="bar" style="background:#fff;width:2px"></span>white tick</td><td>A spectrum survey recording.</td></tr>
+<tr><td><span class="bar" style="background:#4fb3ff;width:3px"></span>bright blue line</td><td>The current time. Click or drag on the timeline to move it.</td></tr>
+</table>
+
+<h2 id="iss">ISS, its track and its footprint</h2>
+<dl>
+<dt>The station</dt><dd>The ISS is drawn as a simple 3D model at its position for the current time. It turns to face its direction of travel, its solar arrays turn to face the Sun, and it dims when the station is in Earth's shadow. The model shows the station's <b>current configuration</b>, including the newer roll-out solar arrays (iROSAs) added from 2021. In 2016–17 the station had only its original arrays, so the model is not exactly how the station looked when GLASS was aboard. Phones get a simpler model.</dd>
+<dt>Track</dt><dd>The ISS position comes from its historical orbital elements: 798 element sets from Space-Track, propagated with the SGP4 model. It is accurate to a few km. The orbit line shows the last 46 minutes solid and the next 46 minutes dotted. Before the track starts, no ISS is drawn.</dd>
+<dt>Footprint (dashed circle)</dt><dd>The ISS's <b>radio horizon</b>: the area of the Earth's surface from which the station is above the horizon, about 2,200 km in radius at its 400 km height. GLASS could only hear ships inside it. 99.35% of the cleaned fixes lie inside the footprint at the moment they were received, which independently confirms the timestamps and positions. The info line gives the station's position, height and horizon radius.</dd>
+<dt>Follow ISS</dt><dd>Keeps the globe centred under the station.</dd>
+</dl>
+
+<h2 id="surveys">Spectrum surveys, waterfalls and bands</h2>
+<p>Besides decoding AIS, the payload could record the raw radio spectrum for a few minutes as the station flew over an area: a <b>spectrum survey</b>. The <i>Spectrum surveys</i> list holds 25 recordings, each named by the area under the ISS during the recording. Six recordings that were more than 70% blank are left out of the viewer.</p>
+<p>Picking one starts playback in real time, follows the ISS and opens the <b>waterfall</b>:</p>
+<ul>
+<li><b>Waterfall:</b> frequency runs across, time runs down (newest at the top), and colour shows signal strength above the noise floor, from dark (none) to bright (strong). AIS bursts show as short bright dashes at 161.975 MHz (AIS 1) and 162.025 MHz (AIS 2). Steady vertical lines are continuous transmitters or interference, and wide smears are noise.</li>
+<li><b>Band:</b> the frequency range a recording covers, e.g. 161.95–162.05 MHz around the two AIS channels. One test recording looks at a different band (around 430 MHz).</li>
+<li><b>Ribbon:</b> the coloured line along the ISS ground track during a survey shows, second by second, how strong the AIS channels were. Dark purple is 0 dB above the noise floor and yellow is 25 dB; grey seconds had no receiver output.</li>
+<li><b>Pop-out:</b> ⧉ opens a larger, sharper waterfall you can move and resize. <i>Exit survey</i> restores the normal playback.</li>
+</ul>
+
+<h2 id="controls">Display options</h2>
+<dl>
+<dt>View: Globe / Flat map</dt><dd>3D globe or a flat world map.</dd>
+<dt>Surface: Map / Satellite</dt><dd>Plain vector map, or zoomable Sentinel-2 cloudless satellite imagery (2024, by EOX; credit shown on screen).</dd>
+<dt>Speed</dt><dd>How much data time passes per real second, from real time up to 1 day per second.</dd>
+<dt>Skip data gaps when playing</dt><dd>Jumps over hours and days with no data.</dd>
+<dt>Heading ticks when zoomed</dt><dd>Shows each ship's course as a short tick.</dd>
+<dt>Predicted stretches</dt><dd>Turns the sea-route predictions on or off (<a href="#predicted">above</a>).</dd>
+<dt>Interpolated = hollow</dt><dd>Hollow rings for ships between fixes (<a href="#dots">above</a>).</dd>
+<dt>ISS / Follow ISS / Auto-rotate</dt><dd>Show the station, keep it centred, or slowly spin the globe.</dd>
+<dt>Find ship</dt><dd>Search by name, MMSI, IMO number or call sign; picking a result jumps to the ship.</dd>
+<dt>On phones</dt><dd>The filters, search, surveys, Data Log and shipping lanes are in the ☰ menu; ? shows a short help.</dd>
+</dl>
+
+<h2 id="record">Recording a clip</h2>
+<p><b>Rec</b> records the globe only: ships, ISS and orbit, with no buttons or menus. The date and time are burned into a corner. It saves MP4 (H.264) where the browser can record it, which plays in iPhone and Android messages, and WebM otherwise. GIF is offered for clips of up to 15 seconds. On phones the finished clip can be shared directly.</p>
+
+<h2 id="time">Times and dates</h2>
+<p>All times are <b>UTC</b>. The payload stamped messages in GPS time, which in 2016 ran 17 seconds ahead of UTC and from 1 January 2017 ran 18 seconds ahead (leap seconds). All times were converted. The clock top right shows the current playback time and the day number within the data period.</p>
+
+<p class="foot">This is a personal project. It is not affiliated with or endorsed by NASA, ESA, CASIS, the ISS National Laboratory, JAMSS, the IMO or the EIA.</p>
+</main>
+</body>
+</html>

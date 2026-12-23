@@ -12,11 +12,23 @@ Satellite view (not stored in this site; tiles are loaded from EOX's tile servic
   non-commercial site. Commercial use needs a licence from EOX. Tiles served by EOX::Maps, https://maps.eox.at
   The attribution is shown on the map whenever the satellite view is displayed.
 
-data/sea_routes.bin.gz - predicted water-only paths for the optional "Sea routes" toggle, computed offline with
+data/sea_routes.bin.gz - predicted water-only paths for the "Predicted stretches" toggle, plus the land-crossing hops with no acceptable route (shown as fixes only), computed offline with
   searoute-py (Apache-2.0, https://github.com/genthalili/searoute-py) on its Marnet shipping-lane network
   (derived from Eurostat SeaRoute, EUPL-1.2, https://github.com/eurostat/searoute, originally based on Oak Ridge
   National Laboratory's Global Shipping Lane Network) and Natural Earth 1:10m land (public domain).
   These paths are estimates, not recorded positions; the viewer draws them as dotted magenta lines.
+
+data/shipping_lanes.js - the "Shipping lanes" menu: Benden, P. (2022). Global Shipping Lanes [Data set]. Zenodo.
+  https://doi.org/10.5281/zenodo.6361763 (https://github.com/newzealandpaul/Shipping-Lanes), georeferenced from the
+  CIA "Map of the World's Oceans" (2012, public domain). The repository's LICENSE file is CC BY 4.0 (excluding
+  Statista); its README names CC BY-SA 4.0 and its Zenodo record CC BY-NC 4.0. This non-commercial site credits the
+  source and offers the converted file under the same terms. Chokepoint list: U.S. Energy Information
+  Administration, "World Oil Transit Chokepoints" (public domain), plus two IMO traffic separation scheme straits.
+
+data/insights.js - the Insights panel, computed from this site's own data (scripts/build_insights.py); place names
+  from Natural Earth marine areas and countries (public domain); lane matches from the shipping lanes above.
+
+about.html, key.html, pages.css - the "About the payload" and "Key" pages linked from the viewer header.
 
 lib/bluemarble_4k.jpg - NASA Blue Marble Next Generation, December 2004 (backdrop of the satellite view)
   (world.200412.3x21600x10800, downsampled). Imagery by Reto Stockli, NASA Earth Observatory.
