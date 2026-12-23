@@ -28,3 +28,4 @@ th{color:var(--muted);font-weight:600}
 .bar{display:inline-block;width:26px;height:8px;vertical-align:1px;margin-right:6px;border-radius:2px}
 code{font:13px ui-monospace,Consolas,monospace;background:#1a2540;padding:1px 4px;border-radius:4px}
 @media (max-width:600px){html,body{font-size:14.5px}h1{font-size:22px}main{padding:12px 14px 50px}}
+[id]{scroll-margin-top:56px}
