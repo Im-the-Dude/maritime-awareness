@@ -28,9 +28,15 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which greys out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)
 * Spectrum survey stories open in a tall side panel (full screen on phones); the 7 Dec 2016 story shows the
-  keyed pulses' waterfall, and the 1 Dec 2016 "test3" survey links to a detailed analysis page (`survey_s06.html`)
+  keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
   where every band, channel and transmission can be hovered or clicked to see what it likely is
-* *About the payload* (`about.html`) and *Key* (`key.html`) pages, linked from the header (? on phones)
+* Layout on a computer: ship filters on the left (*Vessel type*, *Find ship*, *GLASS Data Log*), map layers
+  and surveys on the right (*Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*; one open at a time, so the
+  open one gets the full height); the survey waterfall and the ship card sit just left of the right-hand column
+* *About the payload* (`about.html`, with NASA's photo of the installed hardware in `img/`) and *Key*
+  (`key.html`, with a small drawn sample of each symbol, line style and colour) pages, linked from the header
+  (? on phones)
+* Data files are loaded with a build stamp (`?v=...`), so a browser never mixes a new page with old cached data
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
   can be shown as small squares coloured by virtual radio (`data/datalog_unid.js`, loaded only when that
@@ -87,7 +93,7 @@ Recordings more than 70% blank (no usable receiver output) are not in the viewer
 | 2016-11-28 20:50:26 | Eastern Atlantic → Europe → Central Asia | 161.95–162.05 MHz | flight 1 | `2016-11-28\Spectrum Survey - 2016-11-28 (1) - Flight` | yes |
 | 2016-11-28 22:26:48 | Eastern Atlantic → Europe → Caspian Sea | 161.95–162.05 MHz | flight 2 | `2016-11-28\Spectrum Survey - 2016-11-28 (2) - Flight` | yes |
 | 2016-12-01 15:37:55 | Western North Pacific, near Wake Island | 161.5–162.5 MHz | test1 (161.5 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` | yes |
-| 2016-12-01 15:38:32 | Western North Pacific, near Wake Island | 430.198–431.198 MHz | test1 (430.2 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` | yes |
+| 2016-12-01 15:38:32 | Western North Pacific, near Wake Island | 430.198–431.198 MHz | test1 (430.2 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` | no (0.0% blank) |
 | 2016-12-01 15:42:34 | Central Pacific, Kiribati to Tuvalu | 161.5–162.5 MHz | test2 | `2016-12-01\Spectrum Survey - 2016-12-01 (test2)` | no (73.1% blank) |
 | 2016-12-01 16:39:10 | North Africa → Mediterranean → Black Sea | 161.5–162.5 MHz | test3 | `2016-12-01\Spectrum Survey - 2016-12-01 (test3)` | yes |
 | 2016-12-05 22:25:47 | Eastern Pacific → Mexico → North America | 161.95–162.05 MHz | 0.1MHz, E Pacific | `2016-12-05\Spectrum Survey - 2016-12-05 (0.1MHz, E Pacific)` | yes |
