@@ -35,7 +35,7 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
   corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
   keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
-  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 18 recordings in the list;
+  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 17 recordings in the list;
   the 156-162.5 MHz and 2 m amateur band recordings use their own band plans)
 * Layout on a computer: every dropdown panel in the right-hand column (*Vessel type*, *GLASS Data Log*,
   *Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, the closed ones as slim
@@ -46,6 +46,8 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
   (? on phones)
 * *Survey report* (`report.html`, with a PDF copy): the spectrum survey after-action report, linked from the
   header next to *About the payload* (? on phones) and from the About and Key pages
+* *About David Jarvis* (`profile.html`, from profile_david_jarvis.md by scripts/build_profile_page.py): his work on
+  GLASS, linked from the header after *Key* (? on phones)
 * Data files are loaded with a build stamp (`?v=...`), so a browser never mixes a new page with old cached data
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID
@@ -96,7 +98,7 @@ EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabas
 
 The viewer names each survey by the area under the ISS ground track during the recording. Original names:
 
-Recordings more than 70% blank (no usable receiver output), shorter than a minute, or with no transmissions (the six 92-second tests) are not in the viewer; they are listed here.
+Recordings more than 70% blank (no usable receiver output), shorter than a minute, or with no transmissions (the six 92-second tests) are not in the viewer, nor is the 6 Dec 2016 17:37 recording (68.7% blank); they are listed here.
 
 | Start (UTC) | Name in the viewer | Band | Original name | Folder | In viewer |
 |---|---|---|---|---|---|
@@ -111,7 +113,7 @@ Recordings more than 70% blank (no usable receiver output), shorter than a minut
 | 2016-12-06 15:31:50 | North Africa → Europe → Central Asia | 161.95–162.05 MHz | 0.1MHz, N Africa & M… | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, N Africa & M` | yes |
 | 2016-12-06 15:59:46 | Taiwan → Western Pacific → Coral Sea | 161.95–162.05 MHz | 0.1MHz, E China Sea | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz,E China Sea)` | no (71.3% blank) |
 | 2016-12-06 16:31:21 | South Pacific → Chile | 161.95–162.05 MHz | 0.1MHz, S Pacific | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, S Pacific)` | no (97.9% blank) |
-| 2016-12-06 17:37:05 | South China Sea → Indonesia → Australia | 161.95–162.05 MHz | 0.1MHz, S China Sea | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, S China Sea)` | yes |
+| 2016-12-06 17:37:05 | South China Sea → Indonesia → Australia | 161.95–162.05 MHz | 0.1MHz, S China Sea | `2016-12-06\Spectrum Survey - 2016-12-06 (0.1MHz, S China Sea)` | no (68.7% blank, left out as not useful to readers) |
 | 2016-12-06 21:29:05 | Eastern South Pacific, east of the Marquesas | 161.95–162.05 MHz | EU test 1 | `Misc\EU Tests\EU Spectrum Survey Test - 1` | yes |
 | 2016-12-07 15:26:44 | Oceania → South Pacific | 161.95–162.05 MHz | 0.1MHz, S Pacific… | `2016-12-07\Spectrum Survey - 2016-12-07 (0.1MHz, S Pacific &` | no (100.0% blank) |
 | 2016-12-07 16:13:34 | Eastern Atlantic → Europe → Central Asia | 161.5–162.5 MHz | 1MHz, E Atlantic & E… | `2016-12-07\Spectrum Survey - 2016-12-07 (1MHz, E Atlantic & E` | yes |

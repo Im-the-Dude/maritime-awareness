@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About David Jarvis · GLASS / Maritime Awareness Payload</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+.tw{overflow-x:auto}
+table.glance td:first-child{white-space:nowrap;width:1%;padding-right:14px}
+@media (max-width:600px){table.glance td:first-child{white-space:normal;width:34%}}
+h3{margin-top:22px}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← Back to the globe</a><a href="about.html">About the payload</a><a href="report.html">Survey report</a><a href="key.html">Key / glossary</a></nav>
+<main>
+<h1>About David Jarvis: GLASS ground segment and operations lead</h1>
+<p>David Jarvis led the ground segment and operations for <strong>GLASS (Global AIS on Space Station)</strong>, a CASIS-funded payload that flew on the International Space Station under the NASA operations name <strong>"Maritime Awareness."</strong> He helped shape the project at the proposal stage, built and ran the Houston ground segment that commanded the payload and received its ship-tracking data, and, ten years later, re-analyzed that archive and released it publicly in this repository.</p>
+<p>This page covers his work on GLASS only. For the rest of his career, see <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">LinkedIn</a>.</p>
+<h2>At a glance</h2>
+<div class="tw"><table class="glance">
+<tbody>
+<tr>
+<td><strong>Role</strong></td>
+<td>Deputy Project Manager; Ground Segment / Command and Data Handling Lead (2015); Ground Segment / Operations Lead (2016)</td>
+</tr>
+<tr>
+<td><strong>Organization</strong></td>
+<td>JAMSS America, Inc., Houston, Texas (principal investigator and project integrator)</td>
+</tr>
+<tr>
+<td><strong>Sponsor</strong></td>
+<td>Center for the Advancement of Science in Space (CASIS), ISS U.S. National Laboratory</td>
+</tr>
+<tr>
+<td><strong>Payload</strong></td>
+<td>Redundant software-defined AIS receiver in an ISIS drawer, EXPRESS Rack 3, Columbus module</td>
+</tr>
+<tr>
+<td><strong>Grant awarded</strong></td>
+<td>September 2014</td>
+</tr>
+<tr>
+<td><strong>Launch</strong></td>
+<td>SpaceX-9; berthed with the ISS on July 20, 2016</td>
+</tr>
+<tr>
+<td><strong>Public data release</strong></td>
+<td>2026, ten years after launch</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The background he brought</h2>
+<p>Before aerospace, David served in the U.S. Coast Guard, first as a Quartermaster (navigator) and later as an Operations Specialist aboard a 210-foot cutter. From 2006 he worked at JAMSS America supporting the Japanese space agency on the ISS program, including inter-agency coordination and real-time support during Space Shuttle missions, and he was certified at NASA JSC's Mission Control Center / ISS Management Center in 2012. He holds a B.S. in physics from the University of Massachusetts Amherst and an MBA from the University of Texas at Austin.</p>
+<p>Several years at sea gave him firsthand maritime experience across a wide range of Coast Guard missions: law enforcement, migrant and drug interdiction, homeland security, rescues at sea and removing hazards to navigation. Paired with his ISS operations work, that made him a natural fit for GLASS, a project to track ships at sea from a platform he already knew how to operate.</p>
+<h2>What he did on GLASS</h2>
+<h3>Proposal and award (2014)</h3>
+<ul>
+<li>During the proposal phase he was the team's main point of contact with CASIS.</li>
+<li>After the award he served as GLASS Deputy Project Manager.</li>
+<li>CASIS awarded the grant in September 2014, starting a roughly two-year project with JAMSS America as principal investigator and the University of Hawai'i, the Greater Houston Port Bureau and Mare Liberum Consulting as co-investigators.</li>
+</ul>
+<h3>Designing the ground segment (2014 to 2015)</h3>
+<p>As Ground Segment / Command and Data Handling Lead, David was responsible for the system from the point where data left NASA's network to the point where it reached users:</p>
+<ul>
+<li><strong>Operations center in Houston:</strong> a primary server for data handling and the Harborlights™ vessel-information software, a database server, and a dedicated ground control console. The team completed installation of its operations center in spring 2015.</li>
+<li><strong>Downlink:</strong> ISS Ku-band through TDRSS and NASA's Huntsville Operations Support Center to the GLASS servers, at roughly 1 GB of telemetry per day using CFDP file transfer, with AIS data and payload health-and-status parsed into separate databases.</li>
+<li><strong>Commanding:</strong> NASA's Telescience Resource Kit (TReK) and SSH/SCP sessions for commands and software uploads, coordinated with Marshall over NASA voice loops during scheduled command windows, so the payload could be reconfigured, switched to redundant hardware or given new firmware without crew time.</li>
+</ul>
+<p>He was the ground segment point of contact in the project's April 2015 operations technical interchange with NASA.</p>
+<h3>Integration and end-to-end testing (2015 to 2016)</h3>
+<p>On February 3, 2016, the flight unit went through an end-to-end test at NASA Marshall's Software Integration Test Facility. While the project manager set up the hardware at Marshall, David ran the Houston side: he brought up the secure connection to Marshall's operations center, TReK, Harborlights and the data parsing tool, joined the voice loops, logged in to the payload and ran the command sequence. That sequence exercised the payload's redundancy (switching between its two radios, three single-board computers and two low-noise amplifiers, and changing filter, amplifier-splitter and attenuator settings), triggered a spectrum capture, and finished with a file upload verified by checksum.</p>
+<h3>On-orbit operations (2016 to 2017)</h3>
+<p>GLASS launched on SpaceX-9 and berthed with the ISS on July 20, 2016. On the July 2016 operations contact list David is the Ground Segment / Operations Lead. From Houston the team commanded the payload during TDRS coverage, monitored its health and collected AIS data and VHF spectrum surveys. The frame-checked AIS archive released here runs from October 15, 2016 to June 8, 2017, and position-only logs from the operations team go back to September 13, 2016. Seventeen VHF spectrum surveys recorded from late 2016 into early 2017 are included in the viewer.</p>
+<h3>Papers and presentations</h3>
+<ul>
+<li>R. Carlson, M. Tschirschwitz, K. Jackson and <strong>D. Jarvis</strong>, "Applied Remote Sensing Research: Global AIS on Space Station," 30th International Symposium on Space Technology and Science (ISTS) and 6th Nano-Satellite Symposium, July 2015 (paper submitted May 15, 2015).</li>
+</ul>
+<h3>GRASP, the follow-on</h3>
+<p>GLASS showed that antenna access on the ISS was a bottleneck: the payload had to share an existing AIS antenna. The team's answer was GRASP (Global Receive Antenna and Signal Processor), a multi-user facility that would open VHF, UHF and S-band reception on the ISS to many experiments at once. Its antenna was to be mounted on the Bartolomeo platform outside the station and wired into the Columbus module. CASIS approved GRASP, but it was never funded or built, because JAMSS America was closed by its Japanese parent company first.</p>
+<h2>The 10-year data release</h2>
+<p>David kept the GLASS archive for ten years, expecting that analysis tools would one day catch up with what the team had set out to do. In 2026 he re-analyzed it and published the results here:</p>
+<ul>
+<li><strong>Decoded and checked every frame:</strong> the raw AIS messages still carry their frame check sequence, so each frame could be checked for integrity, and good data could be recovered from collision noise. The analysis also corrected a GPS-to-UTC offset in the timestamps (17 seconds in 2016, 18 in 2017).</li>
+<li><strong>Interactive globe viewer:</strong> about 2.3 million vessel positions across about 59,000 tracks, with playback by date and time.</li>
+<li><strong>Spectrum survey after-action report:</strong> what the VHF spectrum surveys show for maritime domain awareness, the radio-frequency fingerprinting opportunity that was missed because only short power spectra were kept (no raw IQ), and lessons for future space-based receivers.</li>
+</ul>
+<p>The code and data products are released under the MIT License.</p>
+<h2>Now</h2>
+<p>David is the founder and operator of STAR-M (Strategic Technology &amp; Research Manufacturing), a veteran-owned small business focused on advanced additive manufacturing, aerospace and defense prototyping, and engineering consulting.</p>
+<p><strong>Connect:</strong> <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">LinkedIn</a></p>
+</main>
+<footer class="sitefoot"><a href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></footer>
+</body>
+</html>
