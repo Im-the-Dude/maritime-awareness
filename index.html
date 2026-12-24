@@ -166,6 +166,13 @@
   #info.min{min-width:0;padding:5px 6px 5px 10px}
   #info.min .ihead,#info.min .ibody{display:none} #info.min .ibar{display:flex}
   #info .k{color:var(--muted)}
+  #info .trkbox{margin-top:7px;padding-top:6px;border-top:1px solid var(--line)}
+  #info .trkbox button[aria-pressed=true]{background:#2a4a7a;border-color:#6fa8ff;color:#fff}
+  #info .trkd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:3px 0 4px}
+  #info .trkd input{font:inherit;font-size:12.5px;color:inherit;background:#0b1220;border:1px solid var(--line);border-radius:4px;padding:2px 4px;color-scheme:dark}
+  #info .trkh{margin-top:6px;font-size:12px}
+  #trkCount{font-size:12px;margin-bottom:3px} #trkCount:empty{display:none}
+  html.phone #info .trkd input{font-size:14px;padding:4px 5px}
   #help{position:absolute;left:12px;bottom:12px;color:var(--muted);font-size:11.5px;background:rgba(18,27,46,.7);padding:5px 8px;border-radius:6px}
   #gapnote{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:#e7b65a;background:rgba(18,27,46,.85);border:1px solid #5a4a2a;border-radius:6px;padding:4px 10px;font-size:12px;pointer-events:none}
   #gapnote:empty{display:none}
@@ -902,13 +909,40 @@ function labelAlong(ctx,pts,text,every,placed){   // repeat a label along a scre
       acc+=every; }
     acc-=L; }
 }
+// ---------- selected ship: "Enhance fixes" (each received position as a larger dot) and a custom date range
+// (UTC days) that limits everything drawn for the ship (fixes, recorded path, predicted stretches) to that range.
+S.trk={big:false,ranged:false,from:'',to:'',ship:-1};
+let fixDrawn=[], trkKey='';
+function dayStr(t){ const d=fmtTime(t); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function dayT(s,end){ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''); return m?Date.UTC(+m[1],+m[2]-1,+m[3])/1000-T0+(end?86399:0):null; }
+function trkRange(i){   // [first, last] fix index of the selected ship inside the chosen dates (last < first: none)
+  let a0=START[i], b0=START[i+1]-1; if(!S.trk.ranged||S.trk.ship!==i) return [a0,b0];
+  let a=dayT(S.trk.from,false), b=dayT(S.trk.to,true); if(a===null) a=-Infinity; if(b===null) b=Infinity;
+  if(a>b){ const x=dayT(S.trk.to,false), y=dayT(S.trk.from,true); a=x; b=y; }
+  while(a0<=b0 && T[a0]<a) a0++; while(b0>=a0 && T[b0]>b) b0--; return [a0,b0];
+}
+function fixNearest(mx,my){ let best=-1,bd=81; for(const d of fixDrawn){ const dx=d[0]-mx, dy=d[1]-my, e=dx*dx+dy*dy; if(e<bd){bd=e;best=d[2];} } return best; }
+function fixHTML(k){ const sog=SOG[k], cog=COG[k];
+  return `<b>Received position</b><br>${stamp(T[k])} UTC<br><span class="k">Lat</span> ${LAT[k].toFixed(4)} · <span class="k">Lon</span> ${LON[k].toFixed(4)}<br>`+
+    `<span class="k">SOG</span> ${sog<1023?(sog/10).toFixed(1)+' kn':'n/a'} · <span class="k">COG</span> ${cog<3600?(cog/10).toFixed(0)+'°':'n/a'}`; }
+function trkFit(i){
+  const [ka,kb]=trkRange(i); if(kb<ka) return;
+  let x=0,y=0,z=0; for(let k=ka;k<=kb;k++){ const a=LAT[k]*RAD, b=LON[k]*RAD; x+=Math.cos(a)*Math.cos(b); y+=Math.cos(a)*Math.sin(b); z+=Math.sin(a); }
+  const lat=Math.atan2(z,Math.hypot(x,y))/RAD, lon=Math.atan2(y,x)/RAD; let r=0;
+  for(let k=ka;k<=kb;k++) r=Math.max(r,gcDeg([lat,lon],[LAT[k],LON[k]]));
+  r=Math.max(r*1.15,0.05);
+  if(S.follow){ S.follow=false; el('follow').checked=false; }
+  if(S.proj==='globe') S.scale=Math.max(0.6,Math.min(2500,0.92/Math.sin(Math.min(r,89)*RAD)));
+  else S.scale=Math.max(0.6,Math.min(2500,0.85*Math.min(W,H)*360/(2*r*W)));
+  makeProjection(); centerOn(lon,lat); requestDraw();
+}
 function drawSelected(){
-  const i=S.selected, rec=[], preds=[];
-  for(let k=START[i];k<START[i+1];k++){
+  const i=S.selected, rec=[], preds=[], [ka,kb]=trkRange(i);
+  for(let k=ka;k<=kb;k++){
     rec.push([LAT[k],LON[k]]);
-    const r=k+1<START[i+1]?routeIdx(k):-1;
+    const r=k<kb?routeIdx(k):-1;
     if(r>=0){ preds.push(routeGeom(r,k).pts); rec.push(null); }
-    else if(k+1<START[i+1] && (fastHop(k)||gapHop(k))) rec.push(null);       // conflicting fixes or a land-crossing gap: dots, no line between them
+    else if(k<kb && (fastHop(k)||gapHop(k))) rec.push(null);       // conflicting fixes or a land-crossing gap: dots, no line between them
   }
   const recPts=[]; let run=[];
   for(const p of rec){ if(p) run.push(p); else { recPts.push(...projPts(run),null); run=[]; } }
@@ -924,8 +958,17 @@ function drawSelected(){
     const placed=[]; for(const q of pp) labelAlong(sctx,q,'predicted',220,placed);
     sctx.textAlign='start';
   }
-  const p=shipPos(i,S.t);
-  if(p && visible(p.lon,p.lat)){ const q=projection([p.lon,p.lat]); sctx.beginPath(); sctx.arc(q[0],q[1],7,0,6.2832); sctx.strokeStyle='#fff'; sctx.lineWidth=2; sctx.stroke(); }
+  fixDrawn=[];
+  if(S.trk.big){   // every received position in the range as a larger dot, on top of the lines
+    for(let k=ka;k<=kb;k++){ if(!visible(LON[k],LAT[k])) continue; const q=projection([LON[k],LAT[k]]); if(q) fixDrawn.push([q[0],q[1],k]); }
+    sctx.beginPath(); for(const d of fixDrawn){ sctx.moveTo(d[0]+4,d[1]); sctx.arc(d[0],d[1],4,0,6.2832); }
+    sctx.lineWidth=2.4; sctx.strokeStyle='rgba(5,12,24,.9)'; sctx.stroke(); sctx.fillStyle='#fff'; sctx.fill();
+  }
+  const c=el('trkCount'), key=i+':'+ka+':'+kb+':'+S.trk.ranged;
+  if(c && key!==trkKey){ trkKey=key; c.textContent=!S.trk.ranged?'':kb<ka?'No fixes between these dates.':
+    `Showing ${(kb-ka+1).toLocaleString()} of ${(START[i+1]-START[i]).toLocaleString()} fixes, ${stamp(T[ka]).slice(4,15)} → ${stamp(T[kb]).slice(4,15)}.`; }
+  const p=shipPos(i,S.t), inR=!S.trk.ranged||(kb>=ka&&S.t>=T[ka]&&S.t<=T[kb]);   // the white ring only inside the range
+  if(p && inR && visible(p.lon,p.lat)){ const q=projection([p.lon,p.lat]); sctx.beginPath(); sctx.arc(q[0],q[1],7,0,6.2832); sctx.strokeStyle='#fff'; sctx.lineWidth=2; sctx.stroke(); }
   showInfo(i,p);
 }
 
@@ -1509,7 +1552,7 @@ function showInfo(i,p){
     info.innerHTML=`<div class="ihead"><h4>${nm}</h4><button class="ib" data-act="min" title="Minimize (keep the track on the map)" aria-label="Minimize">▾</button></div>`+
      `<div class="ibody"><div id="infoLive"></div>`+
      `<span class="k">Fixes in viewer</span> ${n.toLocaleString()} · ${stamp(TMIN[i]).slice(4,15)} → ${stamp(TMAX[i]).slice(4,15)}`+
-     (shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+wlInfo(i)+
+     (shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+wlInfo(i)+trkPanel(i)+
      `<div style="margin-top:6px"><button data-act="first">Jump to first fix</button> <button data-act="close">Close</button></div></div>`+
      `<div class="ibar" data-act="restore" title="Show ship details" role="button" aria-label="Show details for ${nm}"><span class="dot" style="background:${catColor[s[2]]||'#ccc'}"></span><b>${nm}</b><span class="k">tap for details</span><button class="ib" data-act="close" title="Close" aria-label="Close">✕</button></div>`;
     info.style.display='block'; info.classList.toggle('min',S.infoMin); infoFor=i; infoLiveKey='';
@@ -1518,10 +1561,24 @@ function showInfo(i,p){
   if(key!==infoLiveKey){ infoLiveKey=key; el('infoLive').innerHTML=(p?shipHTML(i,p.j,p.interp,true,p.pred):'<span class="k">Not visible at this time</span>')+'<br>'; }
 }
 function setInfoMin(m){ S.infoMin=m; info.classList.toggle('min',m); }
+function trkPanel(i){
+  if(S.trk.ship!==i){ S.trk.ship=i; S.trk.ranged=false; S.trk.from=dayStr(TMIN[i]); S.trk.to=dayStr(TMAX[i]); }
+  const lo=dayStr(TMIN[i]), hi=dayStr(TMAX[i]); trkKey='';
+  return `<div class="trkbox"><button data-act="big" aria-pressed="${S.trk.big}" title="Show each received position as a larger dot (click again to turn off)">${S.trk.big?'Enhanced fixes: on':'Enhance fixes'}</button>`+
+    `<div class="trkh k">Date range (UTC): limits the fixes, path and predicted lines shown</div>`+
+    `<div class="trkd"><input type="date" data-trk="from" aria-label="Start date (UTC)" min="${lo}" max="${hi}" value="${S.trk.from}"><span class="k">to</span><input type="date" data-trk="to" aria-label="End date (UTC)" min="${lo}" max="${hi}" value="${S.trk.to}"></div>`+
+    `<div id="trkCount" class="k"></div><button data-act="rreset" title="Show the ship's whole period again">Full period</button> <button data-act="rfit" title="Zoom to the fixes in this range">Zoom to range</button></div>`;
+}
+info.addEventListener('change',e=>{ const x=e.target.closest('[data-trk]'); if(!x||S.selected<0) return; const i=S.selected;
+  S.trk[x.dataset.trk]=x.value; S.trk.ranged=!(S.trk.from===dayStr(TMIN[i]) && S.trk.to===dayStr(TMAX[i]));
+  trkKey=''; tip.style.display='none'; requestDraw(); });
 info.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||S.selected<0) return; const i=S.selected;
   if(b.dataset.act==='close') closeInfo();
   else if(b.dataset.act==='min') setInfoMin(true);
   else if(b.dataset.act==='restore') setInfoMin(false);
+  else if(b.dataset.act==='big'){ S.trk.big=!S.trk.big; b.setAttribute('aria-pressed',S.trk.big); b.textContent=S.trk.big?'Enhanced fixes: on':'Enhance fixes'; if(!S.trk.big) tip.style.display='none'; requestDraw(); }
+  else if(b.dataset.act==='rreset'){ S.trk.ranged=false; S.trk.from=dayStr(TMIN[i]); S.trk.to=dayStr(TMAX[i]); info.querySelector('[data-trk=from]').value=S.trk.from; info.querySelector('[data-trk=to]').value=S.trk.to; trkKey=''; requestDraw(); }
+  else if(b.dataset.act==='rfit') trkFit(i);
   else if(b.dataset.act==='first'){ S.t=TMIN[i]; centerOn(LON[START[i]],LAT[START[i]]); requestDraw(); } });
 for(const o of [info, el('leftcol'), el('rightcol'), el('zoombox'), el('attrib'), el('layerBtn'), el('wf'), el('svExit'), el('storyPanel')]) for(const ev of ['pointerdown','pointerup','pointermove','wheel','dblclick']) o.addEventListener(ev,e=>e.stopPropagation());
 
@@ -1599,16 +1656,20 @@ stage.addEventListener('pointermove',e=>{
     if(S.proj==='globe'){ const k=180/(Math.PI*baseScale()*S.scale); S.rot=[drag.rot[0]+dx*k, Math.max(-89,Math.min(89,drag.rot[1]-dy*k))]; }
     else { S.tx=drag.tx+dx; S.ty=drag.ty+dy; }
     baseDirty=true; requestDraw(); tip.style.display='none'; return; }
+  if(S.trk.big && S.selected>=0){ const fk=fixNearest(e.offsetX,e.offsetY);
+    if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.min(e.offsetX+14,W-260)+'px'; tip.style.top=Math.min(e.offsetY+14,H-110)+'px'; stage.style.cursor='pointer'; return; } }
   const k=nearest(e.offsetX,e.offsetY);
   if(k>=0){ tip.innerHTML=shipHTML(drawn[k][2],drawn[k][3],drawn[k][4],false,drawn[k][5]); tip.style.display='block';
     tip.style.left=Math.min(e.offsetX+14,W-260)+'px'; tip.style.top=Math.min(e.offsetY+14,H-110)+'px'; stage.style.cursor='pointer'; }
   else { tip.style.display='none'; stage.style.cursor=''; }
 });
 function endPtr(e){ pointers.delete(e.pointerId); if(pointers.size<2) pinch0=null;
-  if(drag && !drag.moved && e.type==='pointerup'){ const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(drawn[k][2]); }
+  if(drag && !drag.moved && e.type==='pointerup'){ const fk=S.trk.big&&S.selected>=0?fixNearest(e.offsetX,e.offsetY):-1;
+    if(fk>=0){ tip.innerHTML=fixHTML(fk); tip.style.display='block'; tip.style.left=Math.max(4,Math.min(e.offsetX+14,W-250))+'px'; tip.style.top=Math.max(4,Math.min(e.offsetY+14,H-110))+'px'; }
+    else { if(e.pointerType==='touch') tip.style.display='none'; const k=nearest(e.offsetX,e.offsetY); if(k>=0) selectShip(drawn[k][2]); } }
   drag=null; stage.classList.remove('dragging'); holdSpin(); }
 stage.addEventListener('pointerup',endPtr); stage.addEventListener('pointercancel',endPtr);
-stage.addEventListener('pointerleave',()=>{ tip.style.display='none'; });
+stage.addEventListener('pointerleave',e=>{ if(e.pointerType!=='touch') tip.style.display='none'; });   // a tap's own leave event must not hide the tip it opened
 function setScale(s, mx, my){
   holdSpin();
   s=Math.max(0.6,Math.min(2500,s));   // 2500 ≈ Sentinel-2's 10 m pixels
