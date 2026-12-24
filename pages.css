@@ -29,3 +29,9 @@ th{color:var(--muted);font-weight:600}
 code{font:13px ui-monospace,Consolas,monospace;background:#1a2540;padding:1px 4px;border-radius:4px}
 @media (max-width:600px){html,body{font-size:14.5px}h1{font-size:22px}main{padding:12px 14px 50px}}
 [id]{scroll-margin-top:56px}
+
+figure.photo{margin:14px 0 18px;max-width:760px} figure.photo img{width:100%;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.15);display:block}
+figure.photo figcaption{color:#9fb0cc;font-size:13px;line-height:1.4;margin-top:6px}
+
+/* Key: small drawn samples of each symbol, line style and colour, next to its explanation */
+.kx{display:inline-block;height:26px;width:auto;vertical-align:middle;margin:-3px 7px 0 0;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)} li>.kx:first-child,p>.kx:first-child{margin-right:6px} h2 .kbar{vertical-align:middle;margin-right:8px}

@@ -29,19 +29,21 @@
 <h2>How it worked</h2>
 <ul>
 <li><b>Inside the Columbus module.</b> The receiver hardware sat in a drawer of an EXPRESS rack in ESA's Columbus laboratory module.</li>
-<li><b>A borrowed antenna.</b> GLASS did not have an antenna of its own. A Columbus antenna, mounted outside the module, already fed ESA's ship-tracking receivers: the Vessel ID System, which carried the Norwegian <b>NORAIS</b> receiver (and earlier the Luxembourg-built LUXAIS). GLASS tapped the same antenna through a small amplifier-splitter with a filter and low-noise amplifiers, so both experiments could listen at once. <span class="unc">unconfirmed</span> Which receiver (NORAIS or another) ESA was running on that antenna while GLASS was in use.</li>
+<li><b>A borrowed antenna.</b> GLASS did not have an antenna of its own. A Columbus antenna, mounted outside the module, already fed ESA's ship-tracking receivers: the Vessel ID System, which carried the Norwegian <b>NORAIS</b> receiver (and earlier the Luxembourg-built LUXAIS). GLASS tapped the same antenna: an amplifier-splitter with a low-noise amplifier, on the cable from the external antenna on the Columbus module, fed both ESA's NORAIS payload and GLASS, so both could listen at once.</li>
 <li><b>A software-defined radio.</b> The receiver was a commercial FlexRadio FLEX-6700 software-defined radio. It compensated for the Doppler shift caused by the station's 7.7 km/s speed, and could run several "virtual radios" at once. The GLASS Data Log in the viewer shows positions from eight of them, numbered VR 0–7.</li>
 <li><b>Decoding on board.</b> The radio demodulated and decoded the AIS messages in orbit. Only messages that passed their error check (the frame's CRC) were kept and sent down through the station's Ku-band link to Houston. <b>No raw radio recordings exist.</b> Messages lost to collisions or noise cannot be recovered, and the decoded data in the viewer contains only messages that passed their CRC. (This matches the data: every one of the 4.01 million real signals in the archive still passes its CRC.)</li>
-<li><b>Spectrum surveys.</b> Besides decoding AIS, the radio could record the raw spectrum around a chosen frequency for a few minutes as the station flew over an area. These <b>spectrum surveys</b> show how busy and how noisy the AIS channels were. The viewer plays 25 of them back as waterfalls (5.0 hours of captures in all, 3.7 hours of it usable).</li>
+<li><b>Spectrum surveys.</b> Besides decoding AIS, the radio could record the raw spectrum around a chosen frequency for a few minutes as the station flew over an area. These <b>spectrum surveys</b> show how busy and how noisy the AIS channels were. The viewer plays 24 of them back as waterfalls (5.0 hours of captures in all, 3.7 hours of it usable); recordings shorter than a minute are left out.</li>
 </ul>
 
 <h2>Launch and installation</h2>
 <ul>
 <li><b>Launch:</b> SpaceX CRS-9, a Falcon 9 and Dragon cargo flight from Cape Canaveral, <b>18 July 2016</b> (04:45 UTC). News coverage the same day reported the ship-tracking hardware on board.</li>
 <li><b>Arrival:</b> Dragon was captured by the station's robotic arm on <b>20 July 2016</b> at 10:56 UTC and berthed at 14:03 UTC.</li>
-<li><b>Installation:</b> NASA astronaut <b>Kate Rubins</b> installed the GLASS hardware; NASA released a photo of her with it. <span class="unc">unconfirmed</span> The date, <b>28 July 2016</b>, comes from project records only.</li>
+<li><b>Installation:</b> NASA astronaut <b>Kate Rubins</b> installed the GLASS hardware in the Columbus module on <b>28 July 2016</b> (photo below).</li>
 <li><b>Earlier plans:</b> the project's 2015 paper planned a launch on SpaceX-9 in December 2015. The flight slipped to July 2016.</li>
 </ul>
+<figure class="photo"><a href="img/iss048e045369_rubins_glass.jpg" target="_blank" rel="noopener"><img src="img/iss048e045369_rubins_glass.jpg" width="1400" height="932" alt="Astronaut Kate Rubins smiling in front of the installed GLASS hardware in an equipment rack of the Columbus module, with cables and a laptop around her" loading="lazy"></a>
+<figcaption>NASA astronaut Kate Rubins with the GLASS hardware she installed in the Columbus module (rack COL1A1), 28 July 2016, 18:10 GMT. Image: NASA, iss048e045369.</figcaption></figure>
 
 <h2>What survives: the data in the viewer</h2>
 <ul>
@@ -52,9 +54,6 @@
 </ul>
 <p>The <a href="key.html">Key</a> explains how each of these is cleaned and shown.</p>
 
-<h2>Follow-on: GRASP</h2>
-<p>JAMSS America described <b>GRASP</b> (Global Receive Antenna and Signal Processor) as the follow-on to GLASS. GRASP was planned as a commercial facility for the ISS National Laboratory, with its own external antenna pointing at Earth and a signal processor inside the station, covering many more radio bands (VHF, UHF, L, S, C and X). Development was planned to start in July 2016 and finish in late 2017. <span class="unc">unconfirmed</span> Whether GRASP was built or flown: no public source says.</p>
-
 <h2>Results</h2>
 <p>The ISS National Laboratory published a write-up titled <i>Commercial Use of the ISS for Maritime Tracking: An Operational Evaluation</i> (link below). <span class="unc">unconfirmed</span> Its contents were not checked for this page, because the site refused automated reading. The evaluation's findings are not summarised here.</p>
 
@@ -62,12 +61,11 @@
 <ol class="src">
 <li>ISS National Laboratory (CASIS), <a href="https://www.issnationallab.org/casis-awards-jamss-america-research-grant-to-use-the-international-space-station-to-improve-maritime-vessel-tracking/" target="_blank" rel="noopener">CASIS awards JAMSS America research grant to use the International Space Station to improve maritime vessel tracking</a> (2014): lead, sponsor, collaborators, purpose.</li>
 <li>ISS National Laboratory, <a href="https://issnationallab.org/?p=37598" target="_blank" rel="noopener">Commercial Use of the ISS for Maritime Tracking: An Operational Evaluation</a>.</li>
-<li>EurekAlert!, <a href="https://www.eurekalert.org/multimedia/718028" target="_blank" rel="noopener">Kate Rubins, NASA (image)</a>: Rubins after installing the GLASS hardware.</li>
+<li>NASA, Expedition 48 photo iss048e045369 (28 July 2016): Kate Rubins with the installed GLASS hardware; also published by EurekAlert!, <a href="https://www.eurekalert.org/multimedia/718028" target="_blank" rel="noopener">Kate Rubins, NASA (image)</a>.</li>
 <li>American Journal of Transportation, <a href="https://www.ajot.com/news/maritime-vessel-tracking-hardware-launches-to-space-station-company-to-rece" target="_blank" rel="noopener">Maritime vessel tracking hardware launches to space station</a> (18 July 2016).</li>
 <li>NASA, <a href="https://www.nasa.gov/sites/default/files/atoms/files/spacex_crs9_press_kit.pdf" target="_blank" rel="noopener">SpaceX CRS-9 press kit</a>; Wikipedia, <a href="https://en.wikipedia.org/wiki/SpaceX_CRS-9" target="_blank" rel="noopener">SpaceX CRS-9</a>: launch, capture and berthing times.</li>
 <li>ESA, <a href="https://www.esa.int/Our_Activities/Human_Spaceflight/Columbus/Vessel-ID" target="_blank" rel="noopener">Vessel ID</a>, <a href="https://www.esa.int/Enabling_Support/Space_Engineering_Technology/AIS_on_ISS" target="_blank" rel="noopener">AIS on ISS</a> and <a href="https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Space_station_tracks_months-long_voyages_of_ships_at_sea" target="_blank" rel="noopener">Space station tracks months-long voyages of ships at sea</a>; eoPortal, <a href="https://www.eoportal.org/satellite-missions/iss-colais" target="_blank" rel="noopener">ISS: ColAIS</a>: the Columbus AIS antenna and the NORAIS/LUXAIS receivers.</li>
 <li>JAMSS America, GLASS conference paper prepared for the International Symposium on Space Technology and Science (ISTS), 2015, and the GLASS presentation at the ISS Research &amp; Development Conference, July 2015: hardware, partners, onboard decoding, downlink, location in Columbus, planned launch.</li>
-<li>JAMSS America, GRASP two-page overview (June 2016).</li>
 <li>The GLASS data archive itself, as decoded for this viewer: dates, CRC check, virtual radios, spectrum surveys.</li>
 </ol>
 <p class="foot">This is a personal project. It is not affiliated with or endorsed by NASA, ESA, CASIS, the ISS National Laboratory or JAMSS.</p>
