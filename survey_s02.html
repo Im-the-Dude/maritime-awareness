@@ -116,7 +116,7 @@ tr.click:hover{background:#16223a}
 <p class="note" id="foot"></p>
 </main>
 <div id="tip"></div>
-<script src="data/surveys/s02_analysis.js?v=202612241552"></script>
+<script src="data/surveys/s02_analysis.js?v=202612242051"></script>
 <script>
 (function(){
 const A=window.ANALYSIS, S=A.summary, I=A.img;
@@ -148,7 +148,7 @@ el('legend').innerHTML=Object.entries(CLS).map(([k,[n,c]])=>`<label><input type=
 el('legend').addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;shown[c]=e.target.checked;
   document.querySelectorAll('.ev.c_'+c).forEach(r=>r.style.display=shown[c]?'':'none');});
 // image + svg
-el('wfimg').src=I.src+'?v=202612241552';
+el('wfimg').src=I.src+'?v=202612242051';
 const H=I.h, W=I.w, svg=el('svg');
 svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
 const NS='http://www.w3.org/2000/svg';
