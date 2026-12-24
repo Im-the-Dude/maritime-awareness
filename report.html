@@ -794,7 +794,26 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 <li><strong>Fingerprinting needs raw waveform, not averages.</strong> Anything that depends on transient shape, phase or fine frequency needs IQ samples at a rate well above the channel bandwidth.</li>
 <li><strong>Cover the side of the channel the target uses.</strong> Ships transmit on the lower side of the duplex channels. Most surveys were tuned to the coast side.</li>
 <li><strong>Short event clips are cheap; continuous IQ is not.</strong> A trigger-and-buffer design captures the useful part (the first tens of milliseconds) at a tiny fraction of the cost of streaming.</li>
-<li><strong>Record the receiver's state with the data.</strong> The raised noise floors and the repeated steady tones could not be explained, because gain, attenuation and configuration were not stored alongside each survey.</li>
+<li>
+<p><strong>The radio was largely capable; the limit was software budget.</strong> In the project team's assessment, capturing data for fingerprinting was limited less by the hardware than by the software development budget needed to write, test and certify triggered-capture code. A fingerprinting capability could most likely have been uploaded to the payload in orbit. The project's 2015 conference paper confirms that receiver firmware could be reloaded from the ground without crew involvement, and the payload's onboard computers ran Linux. Such a capability would save a short raw IQ snippet whenever a rule fired:</p>
+<ul>
+<li><strong>impossible position jumps</strong>, where a ship's reported position moves faster than any ship can;</li>
+<li><strong>malformed or new IDs</strong>, such as invalid MMSIs or identities never heard before;</li>
+<li><strong>Doppler inconsistent with the reported position</strong>: the frequency shift of a burst, seen from the moving station, does not match where the ship claims to be, a sign of spoofing;</li>
+<li><strong>a watchlist uplinked from the ground</strong> of IDs or areas of interest, for example listed vessels or an EEZ where illegal fishing is suspected;</li>
+<li><strong>a small random baseline sample</strong> of ordinary traffic, so fingerprints of normal ships are collected too.</li>
+</ul>
+<p>At about 24 KB for a 250 ms, 8-bit clip, a thousand triggers a day would use roughly 24 MB, a few percent of the downlink. The limits were real:</p>
+<ul>
+<li>new flight code has to be tested on the ground and certified before upload, which takes time and money;</li>
+<li>the planned downlink of about 1 GB per day was shared with AIS, so triggers would need careful tuning;</li>
+<li>whether the FLEX-6700R's IQ stream could be triggered and buffered by the payload computer remains <span class="unc">unverified</span> (Section 9).</li>
+</ul>
+<p>This kind of work is much cheaper today. Software-defined radio tools, open-source signal-processing libraries and machine-learning methods for emitter identification are now widely available, which strengthens the case for trying it on a future payload.</p>
+</li>
+<li>
+<p><strong>Record the receiver's state with the data.</strong> The raised noise floors and the repeated steady tones could not be explained, because gain, attenuation and configuration were not stored alongside each survey.</p>
+</li>
 <li><strong>Quiet-ocean passes are valuable.</strong> The empty southern-ocean tests (s20–s25) gave the clearest view of the receiver's own spurious signals. They should be planned deliberately, as calibration.</li>
 <li><strong>Keep the raw files and document the format.</strong> The surveys could be analyzed years later only because the files were kept unchanged and the format could be worked out from them.</li>
 </ol>
