@@ -314,7 +314,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
       <h1>GLobal AIS on Space Station (GLASS) / Maritime Awareness Payload</h1>
       <button id="aboutBtn" title="About this data" aria-label="About this data">?</button>
       <div class="sub" id="subtitle">Decoded &amp; cleaned AIVDM</div>
-      <div id="pageLinks"><a href="about.html" target="_blank" rel="noopener" title="What GLASS was: the payload, its hardware and its history (opens in a new tab)">About the payload</a><a href="key.html" target="_blank" rel="noopener" title="What everything in the viewer means (opens in a new tab)">Key</a></div>
+      <div id="pageLinks"><a href="about.html" target="_blank" rel="noopener" title="What GLASS was: the payload, its hardware and its history (opens in a new tab)">About the payload</a><a href="report.html" target="_blank" rel="noopener" title="What the spectrum surveys showed, what they achieved and their limits (opens in a new tab)">Survey report</a><a href="key.html" target="_blank" rel="noopener" title="What everything in the viewer means (opens in a new tab)">Key</a></div>
     </div>
     <div id="timecode">—<small>UTC</small></div>
   </header>
@@ -442,7 +442,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/world.js"></script>
-<script src="data/surveys/index.js?v=202612240509"></script>
+<script src="data/surveys/index.js?v=202612241528"></script>
 <script>
 (async function(){
 "use strict";
@@ -450,7 +450,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 // error page (HTML) while a new version is being deployed, and one bad answer should not stop the whole load.
 async function retry(url,read){ let err;
   for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,1000*2**(k-1)));
-    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612240509'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
+    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612241528'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
     catch(e){ err=e; } }
   throw err; }
 const getJSON=url=>retry(url,async r=>{ const tx=await r.text(); try{ return JSON.parse(tx); } catch(e){ throw new Error(url+': not JSON'); } });
@@ -1131,7 +1131,7 @@ window.SURVEY_LOADED=r=>{ const p=SV.pend[r.id]; if(p){ delete SV.pend[r.id]; p(
 function svLoad(id){
   if(SV.cache[id]) return Promise.resolve(SV.cache[id]);
   return new Promise((res,rej)=>{ SV.pend[id]=r=>prepWF(r).then(()=>{ SV.cache[id]=r; res(r); },rej);
-    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612240509'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
+    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612241528'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
 }
 function wfImage(src,L,scale){   // grey PNG (level*scale, 0 = no data) -> colour canvas
   return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
@@ -1148,7 +1148,7 @@ function svLoadHi(r){
   if(r.wfHi||r.hiLoading||!r.wf_hi) return; r.hiLoading=true; requestDraw();
   SVHI.pend[r.id]=o=>wfImage(o.wf,o.wf_levels,o.wf_scale).then(c=>{ r.wfHi={c,rps:o.wf_rows_per_s,f0:o.wf_f0_mhz,f1:o.wf_f1_mhz,cols:o.wf_cols}; r.hiLoading=false; requestDraw(); },
     ()=>{ r.hiLoading=false; r.hiFailed=true; requestDraw(); });
-  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi+'?v=202612240509'; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
+  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi+'?v=202612241528'; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
 }
 const svFmt=t=>{ const d=new Date(t*1000); return d.toUTCString().slice(5,16)+' '+d.toISOString().slice(11,16); };
 const svDur=n=>{ n=Math.round(n); if(n<90) return n+' s'; const m=Math.floor(n/60), r=n%60; return m+' min'+(r?' '+r+' s':''); };   // recording length, e.g. 15 min 2 s
@@ -1363,7 +1363,7 @@ function isPhone(){ return document.documentElement.classList.contains('phone');
 const homes={}; for(const id of ['legend','search','surveys','dlog','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
-  if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to rotate or pan · pinch or +/− to zoom · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a></p>`; setMenu(false); } }
+  if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to rotate or pan · pinch or +/− to zoom · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="report.html" target="_blank" rel="noopener">Survey report</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
   for(const id of ['legend','search','surveys','dlog','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
@@ -1422,7 +1422,7 @@ var VM={d:null,loading:false,mm:null,code:null,flags:[],midFlag:new Map(),open:-
 var VF=CATS.map(()=>null);   // per group: null = no filter, else {sub:Set|null, flag:Set|null}
 var VSUBB=new Int16Array(NS).fill(-1), VFLG=new Int16Array(NS).fill(-1);
 function vmLoad(){ if(VM.d||VM.loading) return Promise.resolve(); VM.loading=true;
-  return jsLoad('data/vessel_meta.js?v=202612240509','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
+  return jsLoad('data/vessel_meta.js?v=202612241528','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
     const ix=new Map(); for(const [mid,name,full] of d.mids){ if(!ix.has(name)){ ix.set(name,VM.flags.length); VM.flags.push({name,full,mids:[]}); } const k=ix.get(name); VM.flags[k].mids.push(mid); if(!VM.flags[k].full.includes(full)) VM.flags[k].full+=' / '+full; VM.midFlag.set(mid,k); }
     VM.unalloc=VM.flags.length; VM.flags.push({name:'Unallocated MID',full:'The MMSI starts with digits the ITU has not allocated to any country'});
     VM.none=VM.flags.length; VM.flags.push({name:'No country',full:'Not a ship MMSI (e.g. a placeholder such as 0 or 123456789, a SART or other device), so no country'});
@@ -1899,7 +1899,7 @@ function lnDecode(p){ const la=b64arr(p.lat,Int16Array), lo=b64arr(p.lon,Int16Ar
   for(let k=0;k<la.length;k++){ if(la[k]===32767){ if(cur.length>1) lines.push(cur); cur=[]; } else cur.push([lo[k]/100,la[k]/100]); }
   if(cur.length>1) lines.push(cur); return {type:'MultiLineString',coordinates:lines}; }
 function lnLoad(){ if(LN.d||LN.loading) return Promise.resolve(); LN.loading=true; el('lnState').textContent='loading…';
-  return jsLoad('data/shipping_lanes.js?v=202612240509','SHIPPING_LANES').then(d=>{ LN.d=d; for(const c of d.classes) LN.geo[c]=lnDecode(d.lanes[c]); delete window.SHIPPING_LANES;
+  return jsLoad('data/shipping_lanes.js?v=202612241528','SHIPPING_LANES').then(d=>{ LN.d=d; for(const c of d.classes) LN.geo[c]=lnDecode(d.lanes[c]); delete window.SHIPPING_LANES;
     LN.loading=false; el('lnState').textContent=''; lnList(); baseDirty=true; requestDraw(); })
     .catch(e=>{ LN.loading=false; el('lnState').textContent='could not load'; console.warn(e); }); }
 function lnSet(on){ LN.on=on; el('lnOn').checked=on; if(on) lnLoad(); baseDirty=true; requestDraw(); }
@@ -1930,7 +1930,7 @@ function ezDecode(g){   // Int16 lat/lon pairs in 1/100 degree; 32767 ends a rin
   for(const p of polys) p.forEach((r,k)=>{ const big=d3.geoArea({type:'Polygon',coordinates:[r]})>2*Math.PI; if(k===0?big:!big) r.reverse(); });
   return polys; }
 function ezLoad(){ if(EZ.d||EZ.loading) return Promise.resolve(); EZ.loading=true; el('ezState').textContent='loading…';
-  return jsLoad('data/eez.js?v=202612240509','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
+  return jsLoad('data/eez.js?v=202612241528','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
     for(const a of d.areas){ a.polys=ezDecode(a.g); delete a.g; }
     EZ.sel=new Uint8Array(d.groups.length).fill(1); EZ.cache=new Map();
     EZ.loading=false; el('ezState').textContent=''; ezList(); ezGeo(); baseDirty=true; requestDraw(); })
@@ -1987,7 +1987,7 @@ const WL_COL=['#ff4d6d','#ffb020','#c77dff','#7a8cff'], WL_K=['s','u','p','d'],
   WL_HOW={IMO:'IMO number matches','MMSI':'MMSI matches (MMSIs can be reused)','name+call':'name and call sign match',name:'name only (weak: may be another ship)',named:'named in the report',nearby:'within 100 km and 24 h of the report'};
 function wlDay(t){ return new Date((T0+t)*1000).toISOString().slice(0,10); }
 function wlLoad(){ if(WL.d||WL.loading) return; WL.loading=true; el('wlState').textContent='loading…';
-  Promise.all([jsLoad('data/watchlist.js?v=202612240509','WATCHLIST'),ezLoad()]).then(([d])=>{ WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
+  Promise.all([jsLoad('data/watchlist.js?v=202612241528','WATCHLIST'),ezLoad()]).then(([d])=>{ WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
     WL.byI=new Map(d.items.map(x=>[x.i,x]));
     const zs=new Set(); for(const it of d.items){ for(const q of it.z) zs.add(q[0]); for(const g of it.d||[]) for(const z of g.z) zs.add(z); }
     // the menu lists the EEZ groups (countries) of the EEZ menu that any listed ship touched
@@ -2068,7 +2068,7 @@ function flyTo(lon,lat,zoom,t){
 // ----- insights panel
 var INS={d:null,loading:false,tab:'dark',open:false,mini:false,heat:null,mark:null,sort:'gap',dens:null,clash:null};
 function insLoad(){ if(INS.d||INS.loading) return; INS.loading=true; el('insBody').innerHTML='<div class="im">Loading findings…</div>';
-  jsLoad('data/insights.js?v=202612240509','INSIGHTS').then(d=>{ INS.d=d; delete window.INSIGHTS; INS.loading=false; insPrep(); insRender(); })
+  jsLoad('data/insights.js?v=202612241528','INSIGHTS').then(d=>{ INS.d=d; delete window.INSIGHTS; INS.loading=false; insPrep(); insRender(); })
     .catch(e=>{ INS.loading=false; el('insBody').innerHTML='<div class="im">Could not load the findings.</div>'; console.warn(e); }); }
 // heat cells are drawn as projected quads (4 corners each, hemisphere-culled): far cheaper than d3 clipping
 function cellPoly(la,lo,s){ const a=(la+s/2)*RAD,o=(lo+s/2)*RAD; return {c:[lo,la,s],x:Math.cos(a)*Math.cos(o),y:Math.cos(a)*Math.sin(o),z:Math.sin(a)}; }

@@ -44,6 +44,8 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * *About the payload* (`about.html`, with NASA's photo of the installed hardware in `img/`) and *Key*
   (`key.html`, with a small drawn sample of each symbol, line style and colour) pages, linked from the header
   (? on phones)
+* *Survey report* (`report.html`, with a PDF copy): the spectrum survey after-action report, linked from the
+  header next to *About the payload* (? on phones) and from the About and Key pages
 * Data files are loaded with a build stamp (`?v=...`), so a browser never mixes a new page with old cached data
 * GLASS Data Log: its checked ship positions are merged into the tracks where the AIVDM files have no fix
   for that ship and second (the info panel names the source and virtual radio); positions with no ship ID

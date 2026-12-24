@@ -47,6 +47,7 @@ survey_<id>.html, data/surveys/<id>_analysis.js/.png - detailed analysis pages o
   batches), made from the original captures by scripts/build_survey_analysis.py.
 
 about.html, key.html, pages.css - the "About the payload" and "Key" pages linked from the viewer header.
+report.html, spectrum_survey_report.pdf - the spectrum survey after-action report (scripts/build_report_page.py), also linked from the header.
 
 lib/bluemarble_4k.jpg - NASA Blue Marble Next Generation, December 2004 (backdrop of the satellite view)
   (world.200412.3x21600x10800, downsampled). Imagery by Reto Stockli, NASA Earth Observatory.

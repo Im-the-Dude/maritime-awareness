@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spectrum survey report · GLASS / Maritime Awareness Payload</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+.tw{overflow-x:auto;margin:8px 0} .tw table{margin:0;min-width:520px} .tw td{white-space:normal}
+@media (max-width:600px){[id]{scroll-margin-top:92px}}
+ol.toc{list-style:none;padding-left:0} ol.toc li{margin:3px 0}
+.dl{display:inline-block;margin:4px 0 2px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-decoration:none}
+.dl:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← Back to the globe</a><a href="about.html">About the payload</a><a href="key.html">Key / glossary</a><a href="spectrum_survey_report.pdf">PDF</a></nav>
+<main>
+<h1>Spectrum surveys: after-action report</h1>
+<p class="lede">What the GLASS VHF spectrum surveys (November 2016 to April 2017) showed, what they achieved with the hardware on board, and their limits, including why they cannot be used to fingerprint individual radio transmitters.</p>
+<p class="legendnote">Prepared 24 December 2026. From the original survey files and the GLASS data log, read only. Items tagged <span class="unc">unverified</span> or <span class="unc">not checked</span> come from project discussion or automatic measurement and have not been confirmed against primary documents.</p>
+<p><a class="dl" href="spectrum_survey_report.pdf">Download the report as a PDF</a></p>
+<h2 id="contents" style="border-top:0">Contents</h2>
+<ol class="toc"><li><a href="#s1">1. Summary</a></li><li><a href="#s2">2. What was accomplished</a></li><li><a href="#s3">3. Background</a></li><li><a href="#s4">4. Method</a></li><li><a href="#s5">5. Results</a></li><li><a href="#s6">6. RF fingerprinting: the opportunity and the limitation</a></li><li><a href="#s7">7. Could IQ capture have fitted?</a></li><li><a href="#s8">8. Lessons learned</a></li><li><a href="#s9">9. Recommendations for a future payload</a></li><li><a href="#sappendixa">Appendix A. Glossary</a></li><li><a href="#sappendixb">Appendix B. Detailed analysis pages</a></li></ol>
+<h2 id="s1">1. Summary</h2>
+<p>The GLASS payload on the International Space Station made 31 spectrum-survey recordings between November 2016 and April 2017. Twenty-four were long enough and clean enough to analyse.</p>
+<p>Taken together, they give a useful, measured picture of the VHF environment seen from orbit, with clear achievements and clear limits:</p>
+<ul>
+<li>they show how congested marine and AIS channels are, region by region;</li>
+<li>they give a quiet baseline for the receiver's own signals;</li>
+<li>they show the payload could be re-tuned to several bands in orbit;</li>
+<li>
+<p>their main limit is that they stored signal power, not raw waveforms, so they cannot fingerprint individual transmitters.</p>
+</li>
+<li>
+<p><strong>What they show.</strong> The marine and land-mobile VHF band is very busy wherever the station passes over Europe, the Mediterranean or Central Asia. The two busiest recordings each hold more than 1,100 separate transmissions in 15 minutes, and both AIS channels are occupied in 85–100% of the spectra. The analysis picked out 10,413 transmissions in all:</p>
+<ul>
+<li>6,972 in the marine and land-mobile band;</li>
+<li>3,441 in the 2 m amateur band.</li>
+</ul>
+</li>
+<li>
+<p><strong>The quiet passes.</strong> Over the open southern oceans the band is close to empty. The six 92-second tests (s20–s25) hold no transmissions at all.</p>
+</li>
+<li><strong>A probable receiver artefact.</strong> The same narrow tone at 161.9745 MHz, just below AIS channel 1, appears in five of the six 92-second tests (s21–s25) wherever the station was, which points to the receiver itself rather than a station on the ground. This has not been confirmed.</li>
+<li>
+<p><strong>The main limitation.</strong> One aim of the surveys was to catch marine VHF <em>key-ups</em>, the brief transient when a radio starts transmitting. These transients differ slightly even between radios of the same model, so they can act as a fingerprint for a ship, including a ship that has switched off its AIS.</p>
+<ul>
+<li>The surveys could not do this, because the payload stored only <strong>power spectra</strong>: one snapshot of signal strength across the band every 40 ms. It did not store <strong>IQ samples</strong>, the raw waveform of the signal.</li>
+<li>A key-up finishes within a single 40 ms snapshot, so its shape is lost. The only clue left is a rough frequency offset, accurate to one 2.5 kHz bin.</li>
+<li>A short IQ capture of about one second on one channel around each key-up would have been about 200 KB, and probably within the payload's storage and downlink limits (Section 7).</li>
+</ul>
+</li>
+<li>
+<p><strong>Main recommendation.</strong> A future payload should keep its continuous power-spectrum survey to find activity, and add an event-triggered IQ capture that saves a short raw-waveform clip whenever a carrier switches on (Section 9).</p>
+</li>
+</ul>
+<hr />
+<h2 id="s2">2. What was accomplished</h2>
+<p>With an AIS receiver payload and a shared antenna, the surveys still achieved a good deal.</p>
+<ol>
+<li>
+<p><strong>A worldwide view of VHF activity from orbit.</strong> The recordings cover all of these:</p>
+<ul>
+<li>Europe and the Mediterranean;</li>
+<li>Central Asia, the Middle East and the Caspian;</li>
+<li>the Americas;</li>
+<li>the Indian, Pacific and Southern Oceans.</li>
+</ul>
+<p>Over five months the survey used four band settings:</p>
+<ul>
+<li>0.1 MHz around AIS;</li>
+<li>1 MHz of the coast-station band;</li>
+<li>the full 156–162.5 MHz marine band;</li>
+<li>the 2 m amateur band.</li>
+</ul>
+</li>
+<li>
+<p><strong>AIS congestion measured by region.</strong> Both AIS channels are occupied in 85–100% of the spectra over Europe and Central Asia, against 0–14% over the southern oceans. This gives a direct physical reason why AIS message yield from orbit falls over busy regions. It is useful evidence for the design of future receivers, for example more antennas, narrower beams or better collision handling.</p>
+</li>
+<li>
+<p><strong>Marine and land-mobile use mapped.</strong></p>
+<ul>
+<li>More than 10,000 transmissions were picked out, each with its frequency, length and the area under the station.</li>
+<li>The busiest coast-station channels were identified.</li>
+<li>Ch 16 and DSC (ch 70) activity were seen in the full-band recording, and APRS in the amateur-band recording.</li>
+</ul>
+</li>
+<li>
+<p><strong>A quiet-ocean baseline.</strong> The southern-ocean tests give a clean view of the receiver's own signals. That made it possible to spot likely receiver tones, such as 161.9745 MHz, that would otherwise be mistaken for ground stations.</p>
+</li>
+<li><strong>Re-tuning in orbit shown in practice.</strong> The recordings use several band centres, bandwidths and bin widths over the months. The payload's survey mode could clearly be reconfigured from the ground after launch.</li>
+<li><strong>Survey data that still works years later.</strong> The files survived intact. Their format could be worked out from the files alone, and a repeatable analysis now produces a page for every recording.</li>
+<li><strong>Fingerprinting requirements now defined.</strong> The exploratory key-up check (Section 6.2) established exactly what data transmitter fingerprinting needs. It also showed that such data would probably have fitted within the payload's storage.</li>
+</ol>
+<p>Alongside the surveys, the GLASS AIS data log holds positions from 45,720 ships between 28 September 2016 and 9 January 2017. That log is the basis of the ship-track viewer in this package.</p>
+<hr />
+<h2 id="s3">3. Background</h2>
+<p>GLASS was an AIS (ship-tracking) receiver payload on the ISS. Its receiver was a FlexRadio FLEX-6700R software-defined radio, run as eight virtual receivers, and it shared the station's existing external AIS antenna through an antenna-sharing unit. <em>(Hardware and vendors as named in the project documents.)</em></p>
+<p>Besides decoding AIS messages, the payload could record <strong>spectrum surveys</strong> of the VHF band. A survey file holds a stream of power spectra:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Record</td>
+<td>826 bytes for 400 frequency bins (little-endian)</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>sync word 0x536D, Unix time, sub-second, bin count, spectra per second, low and high dBm limits, start frequency (Hz), bin width (Hz)</td>
+</tr>
+<tr>
+<td>Rate</td>
+<td>25 spectra per second (one every 40 ms)</td>
+</tr>
+<tr>
+<td>Level resolution</td>
+<td>Each bin is a value from 0 to 50 between the low and high limits. For −130 to −40 dBm that is 1.8 dB per step</td>
+</tr>
+<tr>
+<td>Bandwidths seen</td>
+<td>1 MHz (161.5–162.5 MHz at 2.5 or 1.25 kHz bins), 0.1 MHz (161.95–162.05 MHz at 250 or 125 Hz bins), 6.5 MHz (156–162.5 MHz at 8.125 kHz bins), 4 MHz (144–148 MHz at 5 kHz bins)</td>
+</tr>
+<tr>
+<td>Phase / IQ</td>
+<td><strong>None.</strong> Power levels only</td>
+</tr>
+</tbody>
+</table></div>
+<p>A survey uses about 20.6 KB per second (826 bytes × 25), or about 18.6 MB for a 15-minute recording.</p>
+<hr />
+<h2 id="s4">4. Method</h2>
+<p>Every survey was analysed the same way, automatically. These are machine measurements, not hand checks.</p>
+<ol>
+<li><strong>Noise floor.</strong> The noise floor is taken as the median bin of each spectrum.</li>
+<li>
+<p><strong>Masks.</strong> Three things are left out so they are not counted as transmissions:</p>
+<ul>
+<li>the receiver's own tone at the band centre (±5.5 kHz);</li>
+<li>the outer 3% of the band at each edge;</li>
+<li>steady tones, meaning narrow lines that are on more than 97% of the time with quiet bins either side.</li>
+</ul>
+</li>
+<li>
+<p><strong>Finding transmissions.</strong> Each channel's level is smoothed with a 0.28 s running median. A transmission starts when the level rises 8 dB above the noise floor and lasts while it stays 5 dB above. Gaps shorter than 0.6 s are bridged, but never across a break between separate captures. Only transmissions lasting at least 1 s are kept.</p>
+</li>
+<li>
+<p><strong>Classifying transmissions.</strong></p>
+<ul>
+<li><strong>By frequency</strong>, using the band plan for the recording:</li>
+<li>marine VHF coast-station channels (ITU Radio Regulations Appendix 18), and ship-side channels where the band covers them;</li>
+<li>land mobile, meaning other VHF users between the marine channels;</li>
+<li>the North American 2 m amateur band plan, for s31;</li>
+<li>"unknown" for transmissions that are off the channel raster.</li>
+<li><strong>By length:</strong> 1–60 s is typical push-to-talk; longer than 60 s is reported as a long carrier.</li>
+</ul>
+</li>
+<li>
+<p><strong>Position.</strong> The station's position at each moment comes from its orbital elements (SGP4), so each transmission can be placed under the ground track.</p>
+</li>
+</ol>
+<p>Each analysed recording has its own detailed page in the viewer package (<code>viewer/survey_sNN.html</code>).</p>
+<hr />
+<h2 id="s5">5. Results</h2>
+<h3>5.1 All analysed recordings</h3>
+<p>"Coast" means marine coast-station channels, "Land" means land mobile, and "Unk." means off the channel raster. AIS A/B is the share of spectra in which each AIS channel was occupied.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Survey</th>
+<th>Start (UTC)</th>
+<th>Area under the ISS</th>
+<th>Length</th>
+<th>Band</th>
+<th style="text-align: right;">Transmissions</th>
+<th style="text-align: right;">Coast</th>
+<th style="text-align: right;">Land</th>
+<th style="text-align: right;">Unk.</th>
+<th>AIS A / B busy</th>
+<th style="text-align: right;">Steady tones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s01</td>
+<td>28 Nov 2016 20:50</td>
+<td>E Atlantic → Europe → Central Asia</td>
+<td>15 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+<td>86% / 76%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s02</td>
+<td>28 Nov 2016 22:26</td>
+<td>E Atlantic → Europe → Caspian Sea</td>
+<td>15 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+<td>91% / 74%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s03</td>
+<td>1 Dec 2016 15:37</td>
+<td>W North Pacific, near Wake Island</td>
+<td>1 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td>13% / 10%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s06</td>
+<td>1 Dec 2016 16:39</td>
+<td>N Africa → Mediterranean → Black Sea</td>
+<td>10 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">874</td>
+<td style="text-align: right;">238</td>
+<td style="text-align: right;">584</td>
+<td style="text-align: right;">52</td>
+<td>100% / 97%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s07</td>
+<td>5 Dec 2016 22:25</td>
+<td>E Pacific → Mexico → North America</td>
+<td>15 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">9</td>
+<td>100% / 93%</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>s08</td>
+<td>5 Dec 2016 22:48</td>
+<td>N Atlantic → Mediterranean → N Africa</td>
+<td>15 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">0</td>
+<td>100% / 99%</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>s09</td>
+<td>6 Dec 2016 15:31</td>
+<td>N Africa → Europe → Central Asia</td>
+<td>15 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td>91% / 66%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s12</td>
+<td>6 Dec 2016 17:37</td>
+<td>S China Sea → Indonesia → Australia</td>
+<td>15 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td>(tone on A) / 78%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s13</td>
+<td>6 Dec 2016 21:29</td>
+<td>E South Pacific, east of the Marquesas</td>
+<td>70 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>16% / 16%</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>s15</td>
+<td>7 Dec 2016 16:13</td>
+<td>E Atlantic → Europe → Central Asia</td>
+<td>15 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">1,133</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">692</td>
+<td style="text-align: right;">118</td>
+<td>100% / 93%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s16</td>
+<td>7 Dec 2016 16:28</td>
+<td>Central Asia → S China Sea → Australia</td>
+<td>31 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">712</td>
+<td style="text-align: right;">184</td>
+<td style="text-align: right;">406</td>
+<td style="text-align: right;">122</td>
+<td>67%* / 62%*</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>s18</td>
+<td>7 Dec 2016 17:51</td>
+<td>E Atlantic → Europe → Central Asia</td>
+<td>15 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">1,270</td>
+<td style="text-align: right;">442</td>
+<td style="text-align: right;">710</td>
+<td style="text-align: right;">118</td>
+<td>90% / 84%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s20</td>
+<td>8 Dec 2016 21:47</td>
+<td>N Atlantic, SE of Greenland</td>
+<td>92 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>(tones on A and B)</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>13 Dec 2016 17:55</td>
+<td>Central Indian Ocean</td>
+<td>92 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>13% / 14%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>13 Dec 2016 18:07</td>
+<td>Southern Indian Ocean, SW of Australia</td>
+<td>92 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>1% / 1%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>s23</td>
+<td>13 Dec 2016 18:25</td>
+<td>South Pacific, east of New Zealand</td>
+<td>92 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>9% / 10%</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>s24</td>
+<td>13 Dec 2016 19:48</td>
+<td>Southern Ocean, south of Australia</td>
+<td>92 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>0% / 0%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>s25</td>
+<td>13 Dec 2016 20:01</td>
+<td>South Pacific, NE of New Zealand</td>
+<td>92 s</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>1% / 1%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>s26</td>
+<td>14 Dec 2016 15:02</td>
+<td>E Atlantic → Europe → Southern Russia</td>
+<td>10 min</td>
+<td>0.1 MHz</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">4</td>
+<td>(tone on A) / 87%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>s27</td>
+<td>15 Dec 2016 15:47</td>
+<td>E Atlantic → Europe → Middle East</td>
+<td>15 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">1</td>
+<td>12%* / 50%*</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>s28</td>
+<td>21 Feb 2017 20:20</td>
+<td>Southern Ocean, south of Africa</td>
+<td>5 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">3</td>
+<td>10% / 44%</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>s29</td>
+<td>22 Feb 2017 13:33</td>
+<td>South Pacific → Eastern Pacific</td>
+<td>15 min</td>
+<td>1 MHz</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0</td>
+<td>7% / 10%</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>s30</td>
+<td>2 Mar 2017 23:24</td>
+<td>South Pacific → Patagonia → S Atlantic</td>
+<td>15 min</td>
+<td>156–162.5 MHz</td>
+<td style="text-align: right;">2,557</td>
+<td style="text-align: right;">183 coast + 697 ship</td>
+<td style="text-align: right;">1,677</td>
+<td style="text-align: right;">0</td>
+<td>1% / 2%</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>s31</td>
+<td>6 Apr 2017 22:01</td>
+<td>Mexico → North America → Labrador Sea</td>
+<td>15 min</td>
+<td>144–148 MHz</td>
+<td style="text-align: right;">3,441 (amateur)</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td style="text-align: right;">–</td>
+<td>n/a</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>* A narrow steady tone sat on the AIS channel, so the raw busy figure mostly measures the tone. The figures shown are with the tone left out.</p>
+<p><strong>Not analysed (7 recordings).</strong> The files are kept unchanged.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Survey</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s04</td>
+<td>Single 1-second test at 430 MHz</td>
+</tr>
+<tr>
+<td>s05</td>
+<td>73% blank</td>
+</tr>
+<tr>
+<td>s10</td>
+<td>71% blank</td>
+</tr>
+<tr>
+<td>s11</td>
+<td>98% blank</td>
+</tr>
+<tr>
+<td>s14</td>
+<td>100% blank</td>
+</tr>
+<tr>
+<td>s17</td>
+<td>32-second test</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>95% blank</td>
+</tr>
+</tbody>
+</table></div>
+<h3>5.2 Findings by region and type of recording</h3>
+<p><strong>Europe, the Mediterranean and Central Asia (s06, s15, s18).</strong> These are the densest recordings by far: 874 to 1,270 transmissions each in 10–15 minutes.</p>
+<ul>
+<li>The busiest coast-station channels (for example ch 84, ch 19, ch 26 and ch 27 in s06, and ch 25, ch 26 and ch 85 in s15 and s18) are occupied 70–92% of the time.</li>
+<li>At orbital height the receiver hears hundreds of coast stations and land-mobile users at once, so individual channels are rarely clear.</li>
+<li>Both AIS channels are occupied in 85–100% of the spectra. This is the same collision-limited condition that reduces AIS message yield over these regions.</li>
+</ul>
+<p><strong>Narrow 0.1 MHz recordings over busy regions (s01, s02, s07, s08, s09, s26).</strong> Only one marine channel fits in this band, ch 27 at 161.95 MHz, so the counts are low (4–62 per recording). The narrow bins (125–250 Hz) show:</p>
+<ul>
+<li>AIS channel occupancy clearly;</li>
+<li>steady carriers between channels, at 161.9625, 161.9875 and 162.0125 MHz.</li>
+</ul>
+<p><strong>Raised noise floor (s07, s08, s27).</strong> In s07 and s08 the noise floor is about −83 dBm, and in s27 about −74 dBm. Most other recordings sit near −123 to −128 dBm.</p>
+<ul>
+<li>This is 40–50 dB higher, which suggests a different gain or attenuation setting, or strong in-band interference.</li>
+<li>s27 also has 12 steady tones, the most of any recording.</li>
+<li><span class="unc">not checked</span> against the payload's configuration logs.</li>
+</ul>
+<p><strong>Open ocean (s13, s20–s25, and to a degree s28 and s29).</strong> Over the southern oceans the band is close to empty:</p>
+<ul>
+<li>the 92-second tests s20–s25 hold <strong>no transmissions</strong>;</li>
+<li>AIS occupancy is 0–14% in s21–s25.
+These recordings are a useful quiet baseline for the receiver's own spurious signals.</li>
+</ul>
+<p><strong>The 161.9745 MHz tone.</strong> Every 92-second test from 13 December 2016 (s21–s25) contains a steady tone at 161.9745 MHz, 0.5 kHz below AIS channel 1 (161.975 MHz). It appears over the Indian Ocean, the Southern Ocean and the South Pacific alike.</p>
+<ul>
+<li>A ground transmitter would not follow the station around the world, so this is <strong>most likely generated inside the receiver or the station</strong> (a spur).</li>
+<li>s20 (8 Dec 2016) has tones at 161.9964 and 161.9975 MHz instead.</li>
+<li>A further tone near 162.002 MHz appears in all of s21–s25.</li>
+<li>Not confirmed. If it is a spur, it sits close enough to AIS 1 to cost a little sensitivity on that channel.</li>
+</ul>
+<p><strong>s16 (Central Asia → South China Sea → Australia).</strong> This recording is a series of separate captures, about half of it gaps. It contains a keyed pulse near 162.35 MHz between 16:47 and 16:55 UTC, counted as "unknown" events. Its source was not identified.</p>
+<p><strong>s28 and s29 (February 2017, southern hemisphere).</strong> Despite few ships, these recordings show steady carriers at 161.7625 MHz (between channels) and near 162.10 and 162.2125 MHz, occupied 50–97% of the time. Tones at 161.6662, 161.9275, 161.9725 and 162.000 MHz appear in both recordings. That repetition again points to the receiver rather than the ground. <strong>Not checked.</strong></p>
+<p><strong>s30, the full marine band (156–162.5 MHz).</strong> This is the only recording that covers the <strong>ship side</strong> of the marine duplex channels as well as the coast side. Its 2,557 transmissions break down as:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align: right;">Transmissions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ship-side or simplex channels</td>
+<td style="text-align: right;">697</td>
+</tr>
+<tr>
+<td>Coast-station channels</td>
+<td style="text-align: right;">183</td>
+</tr>
+<tr>
+<td>Land mobile</td>
+<td style="text-align: right;">1,677</td>
+</tr>
+</tbody>
+</table></div>
+<p>Of note:</p>
+<ul>
+<li>Ch 16 (distress and calling) was busy 6% of the time, with 20 transmissions.</li>
+<li>Ch 70 (Digital Selective Calling) had 44 short bursts.</li>
+<li>AIS was almost idle (1% / 2%).</li>
+</ul>
+<p><em>Caveat:</em> the 8.125 kHz bins are about a third of a 25 kHz channel, so neighbouring channels spill into each other and the counts are approximate. The band is also busy from the start of the pass, over the empty South Pacific. Part of this activity may be <strong>intermodulation in the receiver</strong> from strong signals elsewhere, rather than real stations. <strong>Not checked.</strong></p>
+<p><strong>s31, the 2 m amateur band (144–148 MHz).</strong> This recording holds 3,441 transmissions, 151 of them longer than a minute.</p>
+<ul>
+<li>The longest is at 144.38 MHz, next to the North American APRS frequency, 144.390 MHz. The APRS frequency and its neighbour are each occupied about 99% of the time, as expected for a packet network heard over all of North America at once.</li>
+<li>145.800 and 145.825 MHz, frequencies used for amateur satellite and ISS traffic, are busy about 5% of the time.</li>
+<li>There are 4 steady tones.</li>
+</ul>
+<h3>5.3 Limits of these results</h3>
+<ul>
+<li>All figures are automatic. Thresholds were chosen once and applied to every recording; nothing was checked by hand.</li>
+<li>The level resolution is coarse (1.8 dB per step at the usual −130 to −40 dBm range), and some recordings use other ranges.</li>
+<li>A "transmission" is a period of raised power on one channel. Several stations heard together on the same channel count as one.</li>
+<li>No transmission was demodulated or decoded. Only signal power and shape were examined.</li>
+<li>The possible receiver artefacts noted above have <strong>not been checked</strong>: the steady tones, the raised noise floor in s07, s08 and s27, and the possible intermodulation in s30. Checking them would need the payload configuration and test records.</li>
+</ul>
+<hr />
+<h2 id="s6">6. RF fingerprinting: the opportunity and the limitation</h2>
+<h3>6.1 What was hoped for</h3>
+<p>When a VHF radio keys up, its oscillator, power amplifier and frequency control take a few milliseconds to settle. The shape of that turn-on transient differs slightly between radios, even of the same make and model, so it can be used as a <strong>fingerprint</strong>:</p>
+<ul>
+<li>the rise in amplitude over time;</li>
+<li>the frequency overshoot and settling;</li>
+<li>the phase behaviour.</li>
+</ul>
+<p>Matched against key-ups recorded earlier, a fingerprint could tie a voice transmission to a known ship. That could help <strong>find a ship that has switched off its AIS</strong> ("gone dark"), because its crew still use the marine VHF radio.</p>
+<h3>6.2 What the data allows</h3>
+<p>A short exploratory check looked at transmitter key-ups in one of the 1 MHz recordings over a busy region. Only the signal's shape (its power over time and frequency) was examined. No transmission was demodulated or decoded.</p>
+<ul>
+<li><strong>Rise.</strong> The level jumped by about 10–15 dB <strong>within one 40 ms spectrum</strong>. The rise is faster than the recording can show, so the transient's shape cannot be seen.</li>
+<li><strong>Frequency offset.</strong> Two key-ups 10 s apart sat on different offsets, one bin (2.5 kHz) apart, so they were probably two different transmitters. This offset, accurate to one bin, is the only usable feature.</li>
+</ul>
+<p>The underlying reason is the data type. The surveys hold <strong>power spectra</strong>: how much energy was in each frequency bin, averaged over 40 ms. They do not hold <strong>IQ samples</strong>, the raw complex waveform from which amplitude, frequency and phase can be measured microsecond by microsecond. A transient lasting a few milliseconds is averaged away inside one spectrum. With these files transmitter fingerprinting is <strong>not possible</strong>, and this cannot be recovered after the fact.</p>
+<p>There is a second limit. Most recordings cover only the <strong>coast-station</strong> side of the marine duplex channels (161.5–162.5 MHz). Ships transmit 4.6 MHz lower on duplex channels. Only s30 covers the ship side, and at 8.125 kHz bins.</p>
+<h3>6.3 Why it was not possible with this data</h3>
+<p>The documents reviewed for this package describe the survey mode and the AIS decoder, but <strong>no IQ capture mode</strong>. In the material reviewed there is no sign that one was set up or tested. The likely constraints were storage and downlink (Section 7).</p>
+<hr />
+<h2 id="s7">7. Could IQ capture have fitted?</h2>
+<p>The receiver context below comes from project discussion. Unless stated otherwise it has <strong>not been checked</strong> against the manufacturer's documentation or the payload's interface documents.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>As understood</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receiver</td>
+<td>FlexRadio FLEX-6700R, run as 8 virtual receivers</td>
+<td>Named in the project documents</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>Could be reloaded on orbit</td>
+<td><span class="unc">unverified</span></td>
+</tr>
+<tr>
+<td>IQ output</td>
+<td>The FLEX-6000 family can stream raw IQ for a narrow slice of spectrum (on the order of 192 kHz)</td>
+<td><span class="unc">unverified</span>, not checked against FlexRadio documentation</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>About 8 GB on board, sized for 24 hours of AIS data</td>
+<td><span class="unc">unverified</span></td>
+</tr>
+<tr>
+<td>Downlink</td>
+<td>ISS data downlink shared with other users</td>
+<td>Capacity <strong>not known</strong> for this report</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Size of an event capture (estimate).</strong> One 25 kHz channel needs a complex sample rate of about 48,000 samples per second.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Capture</th>
+<th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 s at 16-bit I and Q (4 bytes per sample)</td>
+<td style="text-align: right;">about 192 KB</td>
+</tr>
+<tr>
+<td>1 s at 8-bit I and Q</td>
+<td style="text-align: right;">about 96 KB</td>
+</tr>
+<tr>
+<td>250 ms window around the onset, enough for the transient, at 8 bits</td>
+<td style="text-align: right;">about 24 KB</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Comparison with what was recorded.</strong></p>
+<ul>
+<li>A 15-minute power-spectrum survey is about 18.6 MB. One 1-second, 16-bit IQ clip costs about the same as 9 seconds of survey.</li>
+<li>
+<p>Capturing <strong>every</strong> transmission in the busiest recording (s18, 1,270 transmissions) would have needed:</p>
+<ul>
+<li>about 240 MB with 1 s at 16 bits;</li>
+<li>about 30 MB with 250 ms at 8 bits.</li>
+</ul>
+</li>
+<li>
+<p>Both are small next to an 8 GB store. A few dozen selected key-ups per pass, on chosen channels, would be a few megabytes.</p>
+</li>
+</ul>
+<p>On these figures, short event-triggered IQ captures look <strong>feasible within the storage and downlink budget</strong>. The deciding questions were probably software: whether the radio's IQ stream could be triggered, buffered and saved by the payload computer. That remains <span class="unc">unverified</span>.</p>
+<hr />
+<h2 id="s8">8. Lessons learned</h2>
+<ol>
+<li><strong>Decide what each experiment needs to record.</strong> The survey aims (occupancy, interference, and the hope of fingerprinting) needed different data. Power spectra serve the first two well and the third not at all. The required data type should be written down per objective before flight.</li>
+<li><strong>Fingerprinting needs raw waveform, not averages.</strong> Anything that depends on transient shape, phase or fine frequency needs IQ samples at a rate well above the channel bandwidth.</li>
+<li><strong>Cover the side of the channel the target uses.</strong> Ships transmit on the lower side of the duplex channels. Most surveys were tuned to the coast side.</li>
+<li><strong>Short event clips are cheap; continuous IQ is not.</strong> A trigger-and-buffer design captures the useful part (the first tens of milliseconds) at a tiny fraction of the cost of streaming.</li>
+<li><strong>Record the receiver's state with the data.</strong> The raised noise floors and the repeated steady tones could not be explained, because gain, attenuation and configuration were not stored alongside each survey.</li>
+<li><strong>Quiet-ocean passes are valuable.</strong> The empty southern-ocean tests (s20–s25) gave the clearest view of the receiver's own spurious signals. They should be planned deliberately, as calibration.</li>
+<li><strong>Keep the raw files and document the format.</strong> The surveys could be analysed years later only because the files were kept unchanged and the format could be worked out from them.</li>
+</ol>
+<hr />
+<h2 id="s9">9. Recommendations for a future payload</h2>
+<ol>
+<li>
+<p><strong>Event-triggered IQ capture.</strong></p>
+<ul>
+<li>Keep a rolling IQ buffer (a few hundred milliseconds) on selected marine channels.</li>
+<li>When a carrier rises above a threshold, save from about 50 ms before the onset to 200–1,000 ms after it.</li>
+<li>Use at least 48,000 complex samples per second per 25 kHz channel, 8 to 16 bits, with a precise timestamp.</li>
+</ul>
+</li>
+<li>
+<p><strong>Target the ship side.</strong> Prioritise ch 16, ch 13 and the ship side of the busy duplex channels (for example 157.0–157.425 MHz), and ch 70 DSC bursts. DSC bursts also carry the sending ship's MMSI, which can label fingerprints for training. Any use of decoded content must respect the applicable rules on interception of communications.</p>
+</li>
+<li><strong>Pair each capture with AIS.</strong> Store the AIS reports heard in the same seconds, so each fingerprint can be associated with candidate ships under the footprint.</li>
+<li><strong>Precise timing and frequency reference.</strong> Use GPS-disciplined timing, and log the receiver's frequency reference, so that Doppler can be removed and offsets compared across passes.</li>
+<li><strong>Log configuration with every survey.</strong> Record gain, attenuation, firmware version, active virtual receivers and antenna-sharing state in each file header or in a side file.</li>
+<li><strong>Calibration passes.</strong> Schedule regular open-ocean surveys to map receiver spurs, such as the 161.9745 MHz tone, and to check for intermodulation in wide-band modes.</li>
+<li><strong>Ground test first.</strong> Before flight, test the capture-and-fingerprint chain with several radios of the same model in the laboratory. This shows whether 8-bit, 48,000-sample clips keep enough detail.</li>
+<li><strong>Check the open items.</strong> Confirm the unverified points in Section 7 against the manufacturer's and the payload's own documents:<ul>
+<li>the radio's IQ streaming limits;</li>
+<li>reloading firmware on orbit;</li>
+<li>storage size;</li>
+<li>downlink allocation.</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="sappendixa">Appendix A. Glossary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AIS</td>
+<td>Automatic Identification System. Ships broadcast identity and position on 161.975 MHz (channel A, ch 87B) and 162.025 MHz (channel B, ch 88B)</td>
+</tr>
+<tr>
+<td>Coast-station side</td>
+<td>The upper frequency of a marine duplex channel, used by shore stations (160.6–162.0 MHz)</td>
+</tr>
+<tr>
+<td>Ship side</td>
+<td>The lower frequency of a marine duplex channel, used by ships (156.0–157.4 MHz)</td>
+</tr>
+<tr>
+<td>Key-up</td>
+<td>The moment a radio starts transmitting; its turn-on transient</td>
+</tr>
+<tr>
+<td>IQ samples</td>
+<td>The raw complex waveform (in-phase and quadrature) from which amplitude, frequency and phase can be measured</td>
+</tr>
+<tr>
+<td>Power spectrum</td>
+<td>Signal strength in each frequency bin, averaged over a short time (here 40 ms)</td>
+</tr>
+<tr>
+<td>Steady tone / spur</td>
+<td>A narrow signal that is on almost all the time, often generated by the receiver or nearby equipment</td>
+</tr>
+<tr>
+<td>Intermodulation</td>
+<td>False signals created inside a receiver when strong signals mix</td>
+</tr>
+<tr>
+<td>DSC</td>
+<td>Digital Selective Calling, marine ch 70</td>
+</tr>
+<tr>
+<td>APRS</td>
+<td>Automatic Packet Reporting System, amateur packet network on 144.390 MHz in North America</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sappendixb">Appendix B. Detailed analysis pages</h2>
+<p>Each analysed recording has its own page with a waterfall, the transmissions picked out and the method used. Each is also linked from its story in the viewer.</p>
+<p><a href="survey_s01.html">s01</a> · <a href="survey_s02.html">s02</a> · <a href="survey_s03.html">s03</a> · <a href="survey_s06.html">s06</a> · <a href="survey_s07.html">s07</a> · <a href="survey_s08.html">s08</a> · <a href="survey_s09.html">s09</a> · <a href="survey_s12.html">s12</a> · <a href="survey_s13.html">s13</a> · <a href="survey_s15.html">s15</a> · <a href="survey_s16.html">s16</a> · <a href="survey_s18.html">s18</a> · <a href="survey_s20.html">s20</a> · <a href="survey_s21.html">s21</a> · <a href="survey_s22.html">s22</a> · <a href="survey_s23.html">s23</a> · <a href="survey_s24.html">s24</a> · <a href="survey_s25.html">s25</a> · <a href="survey_s26.html">s26</a> · <a href="survey_s27.html">s27</a> · <a href="survey_s28.html">s28</a> · <a href="survey_s29.html">s29</a> · <a href="survey_s30.html">s30</a> · <a href="survey_s31.html">s31</a></p>
+<p class="foot">This is a personal project. It is not affiliated with or endorsed by NASA, ESA, CASIS, the ISS National Laboratory or JAMSS.</p>
+</main>
+</body>
+</html>
