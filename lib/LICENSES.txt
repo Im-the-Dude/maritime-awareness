@@ -39,8 +39,8 @@ data/vessel_meta.js - the Vessel type menu's detailed types (AIS ship type codes
   the ITU Table of Maritime Identification Digits (https://www.itu.int/gladapp/Allocation/MIDs), used to name the
   country that issued each ship's MMSI (its flag, as far as the MMSI shows).
 
-survey_<id>.html, data/surveys/<id>_analysis.js/.png - detailed analysis of a spectrum survey (a pilot on one
-  survey so far), made from the original captures by scripts/build_survey_analysis.py.
+survey_<id>.html, data/surveys/<id>_analysis.js/.png - detailed analysis pages of the spectrum surveys (done in
+  batches), made from the original captures by scripts/build_survey_analysis.py.
 
 about.html, key.html, pages.css - the "About the payload" and "Key" pages linked from the viewer header.
 
