@@ -35,7 +35,7 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
   corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
   keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
-  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 24 recordings;
+  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 18 recordings in the list;
   the 156-162.5 MHz and 2 m amateur band recordings use their own band plans)
 * Layout on a computer: every dropdown panel in the right-hand column (*Vessel type*, *GLASS Data Log*,
   *Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, the closed ones as slim
@@ -96,14 +96,14 @@ EEZ boundaries: Flanders Marine Institute (2023), Maritime Boundaries Geodatabas
 
 The viewer names each survey by the area under the ISS ground track during the recording. Original names:
 
-Recordings more than 70% blank (no usable receiver output) are not in the viewer; they are listed here.
+Recordings more than 70% blank (no usable receiver output), shorter than a minute, or with no transmissions (the six 92-second tests) are not in the viewer; they are listed here.
 
 | Start (UTC) | Name in the viewer | Band | Original name | Folder | In viewer |
 |---|---|---|---|---|---|
 | 2016-11-28 20:50:26 | Eastern Atlantic → Europe → Central Asia | 161.95–162.05 MHz | flight 1 | `2016-11-28\Spectrum Survey - 2016-11-28 (1) - Flight` | yes |
 | 2016-11-28 22:26:48 | Eastern Atlantic → Europe → Caspian Sea | 161.95–162.05 MHz | flight 2 | `2016-11-28\Spectrum Survey - 2016-11-28 (2) - Flight` | yes |
 | 2016-12-01 15:37:55 | Western North Pacific, near Wake Island | 161.5–162.5 MHz | test1 (161.5 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` | yes |
-| 2016-12-01 15:38:32 | Western North Pacific, near Wake Island | 430.198–431.198 MHz | test1 (430.2 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` | no (0.0% blank) |
+| 2016-12-01 15:38:32 | Western North Pacific, near Wake Island | 430.198–431.198 MHz | test1 (430.2 MHz part) | `2016-12-01\Spectrum Survey - 2016-12-01 (test1)` | no (1 s long) |
 | 2016-12-01 15:42:34 | Central Pacific, Kiribati to Tuvalu | 161.5–162.5 MHz | test2 | `2016-12-01\Spectrum Survey - 2016-12-01 (test2)` | no (73.1% blank) |
 | 2016-12-01 16:39:10 | North Africa → Mediterranean → Black Sea | 161.5–162.5 MHz | test3 | `2016-12-01\Spectrum Survey - 2016-12-01 (test3)` | yes |
 | 2016-12-05 22:25:47 | Eastern Pacific → Mexico → North America | 161.95–162.05 MHz | 0.1MHz, E Pacific | `2016-12-05\Spectrum Survey - 2016-12-05 (0.1MHz, E Pacific)` | yes |
@@ -116,15 +116,15 @@ Recordings more than 70% blank (no usable receiver output) are not in the viewer
 | 2016-12-07 15:26:44 | Oceania → South Pacific | 161.95–162.05 MHz | 0.1MHz, S Pacific… | `2016-12-07\Spectrum Survey - 2016-12-07 (0.1MHz, S Pacific &` | no (100.0% blank) |
 | 2016-12-07 16:13:34 | Eastern Atlantic → Europe → Central Asia | 161.5–162.5 MHz | 1MHz, E Atlantic & E… | `2016-12-07\Spectrum Survey - 2016-12-07 (1MHz, E Atlantic & E` | yes |
 | 2016-12-07 16:28:15 | Central Asia → South China Sea → Australia | 161.5–162.5 MHz | 1MHz, S China Sea | `2016-12-07\Spectrum Survey - 2016-12-07 (1MHz, S China Sea)` | yes |
-| 2016-12-07 17:47:03 | North Atlantic, between Bermuda and the Azores | 161.5–162.5 MHz | FU test 2016-12-07 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-07 (1)` | no (99.7% blank) |
+| 2016-12-07 17:47:03 | North Atlantic, between Bermuda and the Azores | 161.5–162.5 MHz | FU test 2016-12-07 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-07 (1)` | no (32 s long) |
 | 2016-12-07 17:51:49 | Eastern Atlantic → Europe → Central Asia | 161.5–162.5 MHz | 1 MHz, N Atlantic… | `2016-12-07\Spectrum Survey - 2016-12-07 (1 MHz, N Atlantic &` | yes |
 | 2016-12-08 16:08:12 | Eastern Australia → Tasman Sea | 161.95–162.05 MHz | EU test 2 | `Misc\EU Tests\EU Spectrum Survey Test - 2` | no (94.7% blank) |
-| 2016-12-08 21:47:45 | North Atlantic, south-east of Greenland | 161.95–162.05 MHz | FU test 2016-12-08 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-08 (1)` | yes |
-| 2016-12-13 17:55:25 | Central Indian Ocean, Maldives to Chagos | 161.95–162.05 MHz | FU test 2016-12-13 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (1)` | yes |
-| 2016-12-13 18:07:00 | Southern Indian Ocean, south-west of Australia | 161.95–162.05 MHz | FU test 2016-12-13 (2) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (2)` | yes |
-| 2016-12-13 18:25:20 | South Pacific, east of New Zealand | 161.95–162.05 MHz | FU test 2016-12-13 (3) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (3)` | yes |
-| 2016-12-13 19:48:09 | Southern Ocean, south of Australia | 161.95–162.05 MHz | FU test 2016-12-13 (4) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (4)` | yes |
-| 2016-12-13 20:01:19 | South Pacific, north-east of New Zealand | 161.95–162.05 MHz | FU test 2016-12-13 (5) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (5)` | yes |
+| 2016-12-08 21:47:45 | North Atlantic, south-east of Greenland | 161.95–162.05 MHz | FU test 2016-12-08 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-08 (1)` | no (no transmissions, 92 s open-ocean test) |
+| 2016-12-13 17:55:25 | Central Indian Ocean, Maldives to Chagos | 161.95–162.05 MHz | FU test 2016-12-13 (1) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (1)` | no (no transmissions, 92 s open-ocean test) |
+| 2016-12-13 18:07:00 | Southern Indian Ocean, south-west of Australia | 161.95–162.05 MHz | FU test 2016-12-13 (2) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (2)` | no (no transmissions, 92 s open-ocean test) |
+| 2016-12-13 18:25:20 | South Pacific, east of New Zealand | 161.95–162.05 MHz | FU test 2016-12-13 (3) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (3)` | no (no transmissions, 92 s open-ocean test) |
+| 2016-12-13 19:48:09 | Southern Ocean, south of Australia | 161.95–162.05 MHz | FU test 2016-12-13 (4) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (4)` | no (no transmissions, 92 s open-ocean test) |
+| 2016-12-13 20:01:19 | South Pacific, north-east of New Zealand | 161.95–162.05 MHz | FU test 2016-12-13 (5) | `Misc\FU Tests\FU Spectrum Survey Tests\2016-12-13 (5)` | no (no transmissions, 92 s open-ocean test) |
 | 2016-12-14 15:02:35 | Eastern Atlantic → Europe → Southern Russia | 161.95–162.05 MHz | 0.1MHz, N Atlantic… | `2016-12-14\Spectrum Survey - 2016-12-14 (0.1MHz, N Atlantic &` | yes |
 | 2016-12-15 15:47:12 | Eastern Atlantic → Europe → Middle East | 161.5–162.5 MHz | 1 MHz, N Atlantic… | `2016-12-15\Spectrum Survey - 2016-12-15 (1 MHz, N Atlantic &` | yes |
 | 2017-02-21 20:20:38 | Southern Ocean, south of Africa | 161.5–162.5 MHz | survey | `2017-02-21` | yes |
