@@ -70,6 +70,14 @@ tr.click:hover{background:#16223a}
   #strip div{font-size:9.5px}
   main{padding:10px 10px 60px}
 }
+@media (max-width:600px){
+  /* channel table fits a phone: smaller text, tight padding, headers and names may wrap */
+  #chtab{font-size:11.5px;table-layout:auto}
+  #chtab th,#chtab td{padding:4px 3px}
+  #chtab td:nth-child(2),#chtab td.n{white-space:nowrap}
+  #chtab td:nth-child(1),#chtab td:nth-child(3){overflow-wrap:break-word}
+  #chtab th{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
