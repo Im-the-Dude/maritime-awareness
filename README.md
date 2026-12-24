@@ -35,10 +35,12 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
   corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
   keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
-  where every band, channel and transmission can be hovered or clicked to see what it likely is
-* Layout on a computer: ship filters on the left (*Vessel type*, *Find ship*, *GLASS Data Log*), map layers
-  and surveys on the right (*Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, so the
-  open one gets the full height); the survey waterfall and the ship card sit just left of the right-hand column
+  where every band, channel and transmission can be hovered or clicked to see what it likely is (all 24 recordings;
+  the 156-162.5 MHz and 2 m amateur band recordings use their own band plans)
+* Layout on a computer: every dropdown panel in the right-hand column (*Vessel type*, *GLASS Data Log*,
+  *Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, the closed ones as slim
+  title rows); *Find ship* top left with the Satellite/Map, Insights and zoom buttons under it; the survey waterfall
+  and the ship card sit just left of the right-hand column
 * *About the payload* (`about.html`, with NASA's photo of the installed hardware in `img/`) and *Key*
   (`key.html`, with a small drawn sample of each symbol, line style and colour) pages, linked from the header
   (? on phones)

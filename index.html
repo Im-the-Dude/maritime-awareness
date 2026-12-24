@@ -41,8 +41,13 @@
   #rightcol #surveys{flex:0 1 auto;min-height:0;display:flex;flex-direction:column} #rightcol #surveys.collapsed{flex:none} #rightcol #svList{max-height:none}
   #rightcol #lnList{max-height:none;min-height:80px;flex:1 1 0} #rightcol #ezList{max-height:none;min-height:90px;flex:1 1 0} #rightcol #lanes:not(.collapsed),#rightcol #eez:not(.collapsed){flex:1 1 auto}
   #rightcol #ezBody,#rightcol #lnBody{min-height:0;flex:1 1 auto}
+  #rightcol #legend{flex:0 1 auto;min-height:0;overflow-y:auto} #rightcol #legend.collapsed{flex:none}
+  #rightcol #dlog:not(.collapsed){flex:0 1 auto;min-height:0} #rightcol #dlog.collapsed{flex:none} #rightcol #dlBody{overflow-y:auto;min-height:0}
   /* the survey waterfall and the ship card sit just left of the right-hand column, so neither squeezes it */
   html:not(.phone) #wf:not(.pop){right:274px;top:12px;max-height:calc(100% - 24px);overflow-y:auto}
+  /* computers: every menu panel is in the right-hand column, so the map buttons sit top left, under Find ship */
+  html:not(.phone) #layerBtn{right:auto;left:12px;top:74px} html:not(.phone) #insBtn{right:auto;left:12px;top:144px}
+  html:not(.phone) #zoombox{right:auto;left:82px;top:74px} html:not(.phone) #insPanel{right:auto;left:124px;top:74px}
   html:not(.phone) #info{right:274px;max-width:calc(100% - 560px);max-height:calc(100% - 24px);overflow-y:auto}
   #rightcol #surveys:not(.collapsed){overflow-y:auto} #rightcol #svList{overflow:visible;flex:none}
   #legend,#search,#surveys,#dlog{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px)}
@@ -321,8 +326,10 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <canvas id="issc"></canvas>
     <div id="storyPanel" role="dialog" aria-modal="false" aria-labelledby="spTitle"><div id="spHead"><b id="spTitle"></b><button id="spClose" title="Close the story" aria-label="Close the story">✕</button></div><div id="spHint">Drag the title to move this panel off the globe (then drag its corner to resize it); double-click the title to put it back.</div><div id="spMeta"></div><div id="spBody"></div></div>
     <div id="leftcol">
-      <div id="legend"><h3 id="legendHead">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll">show all</a><a id="catNone">hide all</a></div><div id="legendItems"></div><div id="stats"></div></div>
       <div id="search"><input id="q" type="search" placeholder="Find ship: name, MMSI, IMO, call sign" autocomplete="off" spellcheck="false" aria-label="Find a ship by name, MMSI, IMO number or call sign"><div id="results"></div></div>
+    </div>
+    <div id="rightcol">
+      <div id="legend"><h3 id="legendHead">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll">show all</a><a id="catNone">hide all</a></div><div id="legendItems"></div><div id="stats"></div></div>
       <div id="dlog" class="collapsed"><h3 id="dlHead">GLASS Data Log <span id="dlArrow">▸</span></h3><div id="dlBody">
         <div id="dlNote"></div>
         <label title="Positions in the GLASS Data Log that carry no ship ID, drawn as small squares that fade over the chosen window"><input type="checkbox" id="unid"> Unidentified positions</label>
@@ -330,8 +337,6 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
         <div style="color:var(--muted)">Virtual radio (VR) · filters the squares and ships at a Data Log fix</div>
         <div id="vrBoxes"></div><div id="vrAll"><a id="vrAllOn">all radios</a><a id="vrAllOff">none</a></div>
       </div></div>
-    </div>
-    <div id="rightcol">
       <div id="surveys" class="collapsed"><h3 id="svHead">Spectrum surveys <span id="svArrow">▸</span></h3><div id="svNote"></div><div id="svList"></div></div>
       <div id="lanes" class="collapsed"><h3 id="lnHead">Shipping lanes <span id="lnArrow">▸</span></h3><div id="lnBody">
         <label title="Major shipping lanes of the world (Benden 2022, from the CIA Map of the World's Oceans, 2012)"><input type="checkbox" id="lnOn"> Show shipping lanes <span id="lnState" style="color:var(--muted)"></span></label>
@@ -437,7 +442,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/world.js"></script>
-<script src="data/surveys/index.js?v=202612240148"></script>
+<script src="data/surveys/index.js?v=202612240509"></script>
 <script>
 (async function(){
 "use strict";
@@ -445,7 +450,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 // error page (HTML) while a new version is being deployed, and one bad answer should not stop the whole load.
 async function retry(url,read){ let err;
   for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,1000*2**(k-1)));
-    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612240148'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
+    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612240509'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
     catch(e){ err=e; } }
   throw err; }
 const getJSON=url=>retry(url,async r=>{ const tx=await r.text(); try{ return JSON.parse(tx); } catch(e){ throw new Error(url+': not JSON'); } });
@@ -1126,7 +1131,7 @@ window.SURVEY_LOADED=r=>{ const p=SV.pend[r.id]; if(p){ delete SV.pend[r.id]; p(
 function svLoad(id){
   if(SV.cache[id]) return Promise.resolve(SV.cache[id]);
   return new Promise((res,rej)=>{ SV.pend[id]=r=>prepWF(r).then(()=>{ SV.cache[id]=r; res(r); },rej);
-    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612240148'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
+    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612240509'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
 }
 function wfImage(src,L,scale){   // grey PNG (level*scale, 0 = no data) -> colour canvas
   return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
@@ -1143,7 +1148,7 @@ function svLoadHi(r){
   if(r.wfHi||r.hiLoading||!r.wf_hi) return; r.hiLoading=true; requestDraw();
   SVHI.pend[r.id]=o=>wfImage(o.wf,o.wf_levels,o.wf_scale).then(c=>{ r.wfHi={c,rps:o.wf_rows_per_s,f0:o.wf_f0_mhz,f1:o.wf_f1_mhz,cols:o.wf_cols}; r.hiLoading=false; requestDraw(); },
     ()=>{ r.hiLoading=false; r.hiFailed=true; requestDraw(); });
-  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi+'?v=202612240148'; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
+  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi+'?v=202612240509'; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
 }
 const svFmt=t=>{ const d=new Date(t*1000); return d.toUTCString().slice(5,16)+' '+d.toISOString().slice(11,16); };
 const svDur=n=>{ n=Math.round(n); if(n<90) return n+' s'; const m=Math.floor(n/60), r=n%60; return m+' min'+(r?' '+r+' s':''); };   // recording length, e.g. 15 min 2 s
@@ -1157,7 +1162,7 @@ const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.sec
 svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl" data-story="${r.id}" role="button">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 // right-hand column: one panel open at a time on desktop, so the open one gets the column's whole height
-function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['surveys',()=>setSurveys(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
+function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['legend',()=>setLegend(false)],['dlog',()=>setDlog(false)],['surveys',()=>setSurveys(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
 function setSurveys(open){ if(open) rcSolo('surveys'); el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
 svList.addEventListener('click',e=>{ if(e.target.closest('.anl')){ e.stopPropagation(); return; } const a=e.target.closest('.stl'); if(a){ e.stopPropagation(); storyOpen(a.dataset.story); return; }
@@ -1262,8 +1267,7 @@ el('vrBoxes').innerHTML=VRCOL.map((c,k)=>`<label><input type="checkbox" data-vr=
 el('vrBoxes').addEventListener('change',e=>{ const k=+e.target.dataset.vr; vrOn[k]=e.target.checked; e.target.parentNode.classList.toggle('off',!vrOn[k]); requestDraw(); });
 function setAllVR(on){ el('vrBoxes').querySelectorAll('input').forEach((b,k)=>{ b.checked=on; vrOn[k]=on; b.parentNode.classList.toggle('off',!on); }); requestDraw(); }
 el('vrAllOn').onclick=()=>setAllVR(true); el('vrAllOff').onclick=()=>setAllVR(false);
-function setDlog(open){ el('dlog').classList.toggle('collapsed',!open); el('dlArrow').textContent=open?'▾':'▸';
-  if(open && !isPhone()){ const b=el('dlBody'); if(b.scrollHeight>b.clientHeight+4) setLegend(false); } }   // short screens: make room
+function setDlog(open){ if(open) rcSolo('dlog'); el('dlog').classList.toggle('collapsed',!open); el('dlArrow').textContent=open?'▾':'▸'; }
 el('dlHead').onclick=()=>setDlog(el('dlog').classList.contains('collapsed'));
 function unidLoad(){ if(UN.d||UN.loading) return; UN.loading=true; el('unidCount').textContent='loading…';
   window.DATALOG_UNID_LOADED=o=>{ const off=o.t0-T0, t=dec64(o.t,Uint32Array), tt=new Float64Array(t.length); for(let k=0;k<t.length;k++) tt[k]=t[k]+off;
@@ -1351,7 +1355,7 @@ function drawWF(){
 
 // ---------- legend / info / tooltip
 const legendItems=el('legendItems');
-function setLegend(open){ el('legend').classList.toggle('collapsed',!open); el('legendArrow').textContent=open?'▾':'▸'; }
+function setLegend(open){ if(open) rcSolo('legend'); el('legend').classList.toggle('collapsed',!open); el('legendArrow').textContent=open?'▾':'▸'; }
 el('legendHead').onclick=()=>setLegend(el('legend').classList.contains('collapsed'));
 if(window.innerWidth<=700 && !isPhone()) setLegend(false);
 // ---------- phone layout: slim header with an (?) button, one bottom bar, filters/search/options in a ☰ sheet
@@ -1363,7 +1367,7 @@ function setAbout(open){ el('aboutPop').classList.toggle('open',open);
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
   for(const id of ['legend','search','surveys','dlog','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
-  if(ph){ setLegend(true); setSurveys(true); setDlog(true); } else { setMenu(false); setAbout(false); }
+  if(ph){ setLegend(true); setSurveys(true); setDlog(true); } else { setMenu(false); setAbout(false); rcSolo('legend'); }
   if(INS.d){ insPrep(); if(INS.open) insRender(); }
   playBtn.textContent=ph?(S.playing?'❚❚':'▶'):(S.playing?'❚❚ Pause':'▶ Play');
   resize(); requestDraw(); }
@@ -1374,14 +1378,14 @@ function placeRight(){ const rc=el('rightcol'), stg=el('stage'); if(!rc) return;
   if(document.documentElement.classList.contains('phone')){ stg.classList.remove('rcOpen'); return; }
   const st=stg.getBoundingClientRect();
   const below=n=>{ const b=n&&n.offsetParent!==null?n.getBoundingClientRect():null; return b&&b.height?b.bottom-st.top:0; };
-  const top=Math.max(below(el('zoombox')),below(el('layerBtn')),below(el('insBtn')))+12;
+  const top=12;   // the map buttons are top left on a computer
   let bot=st.height-12; const at=el('attrib'); if(at.offsetParent!==null&&at.getBoundingClientRect().height) bot=Math.min(bot,at.getBoundingClientRect().top-st.top-6);
   const t=top+'px', mh=Math.max(80,bot-top)+'px'; if(rc.style.top!==t) rc.style.top=t; if(rc.style.maxHeight!==mh) rc.style.maxHeight=mh;
-  const open=['surveys','lanes','eez'].some(id=>!el(id).classList.contains('collapsed'));
+  const open=['legend','dlog','surveys','lanes','eez','watch'].some(id=>!el(id).classList.contains('collapsed'));
   stg.classList.toggle('rcOpen',open);
   const v=Math.round(rc.getBoundingClientRect().bottom-st.top+8)+'px'; if(stg.style.getPropertyValue('--rcb')!==v) stg.style.setProperty('--rcb',v); }
 { const ro=new ResizeObserver(()=>placeRight()); for(const id of ['stage','rightcol','attrib']) ro.observe(el(id));
-  const mo=new MutationObserver(()=>placeRight()); for(const id of ['surveys','lanes','eez']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
+  const mo=new MutationObserver(()=>placeRight()); for(const id of ['legend','dlog','surveys','lanes','eez','watch']) mo.observe(el(id),{attributes:true,attributeFilter:['class']});
   window.addEventListener('resize',placeRight); placeRight(); }
 el('menuBtn').onclick=()=>setMenu(!el('menuPanel').classList.contains('open'));
 el('menuClose').onclick=()=>setMenu(false);
@@ -1418,7 +1422,7 @@ var VM={d:null,loading:false,mm:null,code:null,flags:[],midFlag:new Map(),open:-
 var VF=CATS.map(()=>null);   // per group: null = no filter, else {sub:Set|null, flag:Set|null}
 var VSUBB=new Int16Array(NS).fill(-1), VFLG=new Int16Array(NS).fill(-1);
 function vmLoad(){ if(VM.d||VM.loading) return Promise.resolve(); VM.loading=true;
-  return jsLoad('data/vessel_meta.js?v=202612240148','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
+  return jsLoad('data/vessel_meta.js?v=202612240509','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
     const ix=new Map(); for(const [mid,name,full] of d.mids){ if(!ix.has(name)){ ix.set(name,VM.flags.length); VM.flags.push({name,full,mids:[]}); } const k=ix.get(name); VM.flags[k].mids.push(mid); if(!VM.flags[k].full.includes(full)) VM.flags[k].full+=' / '+full; VM.midFlag.set(mid,k); }
     VM.unalloc=VM.flags.length; VM.flags.push({name:'Unallocated MID',full:'The MMSI starts with digits the ITU has not allocated to any country'});
     VM.none=VM.flags.length; VM.flags.push({name:'No country',full:'Not a ship MMSI (e.g. a placeholder such as 0 or 123456789, a SART or other device), so no country'});
@@ -1895,7 +1899,7 @@ function lnDecode(p){ const la=b64arr(p.lat,Int16Array), lo=b64arr(p.lon,Int16Ar
   for(let k=0;k<la.length;k++){ if(la[k]===32767){ if(cur.length>1) lines.push(cur); cur=[]; } else cur.push([lo[k]/100,la[k]/100]); }
   if(cur.length>1) lines.push(cur); return {type:'MultiLineString',coordinates:lines}; }
 function lnLoad(){ if(LN.d||LN.loading) return Promise.resolve(); LN.loading=true; el('lnState').textContent='loading…';
-  return jsLoad('data/shipping_lanes.js?v=202612240148','SHIPPING_LANES').then(d=>{ LN.d=d; for(const c of d.classes) LN.geo[c]=lnDecode(d.lanes[c]); delete window.SHIPPING_LANES;
+  return jsLoad('data/shipping_lanes.js?v=202612240509','SHIPPING_LANES').then(d=>{ LN.d=d; for(const c of d.classes) LN.geo[c]=lnDecode(d.lanes[c]); delete window.SHIPPING_LANES;
     LN.loading=false; el('lnState').textContent=''; lnList(); baseDirty=true; requestDraw(); })
     .catch(e=>{ LN.loading=false; el('lnState').textContent='could not load'; console.warn(e); }); }
 function lnSet(on){ LN.on=on; el('lnOn').checked=on; if(on) lnLoad(); baseDirty=true; requestDraw(); }
@@ -1926,7 +1930,7 @@ function ezDecode(g){   // Int16 lat/lon pairs in 1/100 degree; 32767 ends a rin
   for(const p of polys) p.forEach((r,k)=>{ const big=d3.geoArea({type:'Polygon',coordinates:[r]})>2*Math.PI; if(k===0?big:!big) r.reverse(); });
   return polys; }
 function ezLoad(){ if(EZ.d||EZ.loading) return Promise.resolve(); EZ.loading=true; el('ezState').textContent='loading…';
-  return jsLoad('data/eez.js?v=202612240148','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
+  return jsLoad('data/eez.js?v=202612240509','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
     for(const a of d.areas){ a.polys=ezDecode(a.g); delete a.g; }
     EZ.sel=new Uint8Array(d.groups.length).fill(1); EZ.cache=new Map();
     EZ.loading=false; el('ezState').textContent=''; ezList(); ezGeo(); baseDirty=true; requestDraw(); })
@@ -1983,7 +1987,7 @@ const WL_COL=['#ff4d6d','#ffb020','#c77dff','#7a8cff'], WL_K=['s','u','p','d'],
   WL_HOW={IMO:'IMO number matches','MMSI':'MMSI matches (MMSIs can be reused)','name+call':'name and call sign match',name:'name only (weak: may be another ship)',named:'named in the report',nearby:'within 100 km and 24 h of the report'};
 function wlDay(t){ return new Date((T0+t)*1000).toISOString().slice(0,10); }
 function wlLoad(){ if(WL.d||WL.loading) return; WL.loading=true; el('wlState').textContent='loading…';
-  Promise.all([jsLoad('data/watchlist.js?v=202612240148','WATCHLIST'),ezLoad()]).then(([d])=>{ WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
+  Promise.all([jsLoad('data/watchlist.js?v=202612240509','WATCHLIST'),ezLoad()]).then(([d])=>{ WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
     WL.byI=new Map(d.items.map(x=>[x.i,x]));
     const zs=new Set(); for(const it of d.items){ for(const q of it.z) zs.add(q[0]); for(const g of it.d||[]) for(const z of g.z) zs.add(z); }
     // the menu lists the EEZ groups (countries) of the EEZ menu that any listed ship touched
@@ -2064,7 +2068,7 @@ function flyTo(lon,lat,zoom,t){
 // ----- insights panel
 var INS={d:null,loading:false,tab:'dark',open:false,mini:false,heat:null,mark:null,sort:'gap',dens:null,clash:null};
 function insLoad(){ if(INS.d||INS.loading) return; INS.loading=true; el('insBody').innerHTML='<div class="im">Loading findings…</div>';
-  jsLoad('data/insights.js?v=202612240148','INSIGHTS').then(d=>{ INS.d=d; delete window.INSIGHTS; INS.loading=false; insPrep(); insRender(); })
+  jsLoad('data/insights.js?v=202612240509','INSIGHTS').then(d=>{ INS.d=d; delete window.INSIGHTS; INS.loading=false; insPrep(); insRender(); })
     .catch(e=>{ INS.loading=false; el('insBody').innerHTML='<div class="im">Could not load the findings.</div>'; console.warn(e); }); }
 // heat cells are drawn as projected quads (4 corners each, hemisphere-culled): far cheaper than d3 clipping
 function cellPoly(la,lo,s){ const a=(la+s/2)*RAD,o=(lo+s/2)*RAD; return {c:[lo,la,s],x:Math.cos(a)*Math.cos(o),y:Math.cos(a)*Math.sin(o),z:Math.sin(a)}; }

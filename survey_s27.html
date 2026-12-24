@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%234fb3ff'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b1220;--panel:#121b2e;--line:#24324d;--text:#dfe7f5;--muted:#8a9ab8;--accent:#4fb3ff;
-  --coast:#4fb3ff;--coast_long:#9fd4ff;--land:#6fe08a;--land_long:#c3f5b0;--unknown:#ff6bd5;--ais:#ffc14d}
+  --coast:#4fb3ff;--coast_long:#9fd4ff;--land:#6fe08a;--land_long:#c3f5b0;--unknown:#ff6bd5;--ais:#ffc14d;--ship:#ff9f40;--ship_long:#ffc98a;--ham:#c792ff;--ham_long:#e3ccff}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent)}
@@ -99,8 +99,8 @@ tr.click:hover{background:#16223a}
 
 <h2>How this was worked out</h2>
 <ul class="note" id="method">
- <li>The receiver recorded a spectrum 25 times a second across the band. Levels are in dB above each spectrum's own noise floor (its median bin). Levels at the bottom of the scale (−130 dBm) mean no signal above the scale's floor; fully blank spectra are left out. The receiver's own tone at the frequency it was tuned to (the middle of the band, 162.000 MHz), the outer 3% at each band edge, and any narrow tone that stays on more than 97% of the time wherever the ISS is (interference or a receiver spur) are shaded dark blue-grey and left out of everything. The recording is a series of captures; black rows in the waterfall are gaps between captures (or blank spectra), where nothing was recorded.</li>
- <li>Frequencies are matched to the marine VHF channel plan (ITU Radio Regulations Appendix 18). 161.500–162.025 MHz is the <b>shore side</b> of the duplex marine channels 18–28 and 78–88: coast radio stations, port operations and vessel traffic services talking to ships (the ships answer 4.6 MHz lower, outside this survey). 161.975 and 162.025 MHz are the two AIS channels. 161.950 and 162.000 MHz are also the newer ASM data channels 2027 and 2028. Above 162.05 MHz is not a maritime band: in Europe and around the Mediterranean it is land mobile radio (business, utility, transport and public-safety radio), here taken on 12.5 kHz channels.</li>
+ <li>The receiver recorded a spectrum 25 times a second across the band. Levels are in dB above each spectrum's own noise floor (its median bin). Levels at the bottom of the scale (−130 dBm) mean no signal above the scale's floor; fully blank spectra are left out. The receiver's own tone at the frequency it was tuned to (the middle of the band, <span id="mctr">162.000</span> MHz), the outer 3% at each band edge, and any narrow tone that stays on more than 97% of the time wherever the ISS is (interference or a receiver spur) are shaded dark blue-grey and left out of everything. The recording is a series of captures; black rows in the waterfall are gaps between captures (or blank spectra), where nothing was recorded.</li>
+ <li id="mplan">Frequencies are matched to the marine VHF channel plan (ITU Radio Regulations Appendix 18). 161.500–162.025 MHz is the <b>shore side</b> of the duplex marine channels 18–28 and 78–88: coast radio stations, port operations and vessel traffic services talking to ships (the ships answer 4.6 MHz lower, outside this survey). 161.975 and 162.025 MHz are the two AIS channels. 161.950 and 162.000 MHz are also the newer ASM data channels 2027 and 2028. Above 162.05 MHz is not a maritime band: in Europe and around the Mediterranean it is land mobile radio (business, utility, transport and public-safety radio), here taken on 12.5 kHz channels.</li>
  <li>A transmission is a channel staying at least 8 dB up (then at least 5 dB, gaps under 0.6 s bridged, but never across a gap between captures) for a second or more, after a 0.28 s running median that removes single AIS-length bursts and noise. 1–60 s is push-to-talk length (a call or reply, most likely voice). Over a minute is a long or continuous carrier.</li>
  <li>Where from: the ISS was at the listed position at the middle of the transmission; the transmitter can be anywhere within about 2,300 km of it (the radio horizon from 400 km up), so the place is the area it was heard over, not a fix.</li>
  <li><span class="unc">Likely</span> Every “what it is” here is an inference from frequency, band and timing only. The receiver gives power, not content, so voice and data cannot be told apart, and one channel is often shared by many stations across the ISS's view.</li>
@@ -108,14 +108,16 @@ tr.click:hover{background:#16223a}
 <p class="note" id="foot"></p>
 </main>
 <div id="tip"></div>
-<script src="data/surveys/s27_analysis.js?v=202612240148"></script>
+<script src="data/surveys/s27_analysis.js?v=202612240509"></script>
 <script>
 (function(){
 const A=window.ANALYSIS, S=A.summary, I=A.img;
 const el=id=>document.getElementById(id);
-const CLS={coast:['Marine coast station, call length','--coast'],coast_long:['Marine coast station, long carrier (> 1 min)','--coast_long'],
+const CLS={ship:['Marine ship side / simplex, call length','--ship'],ship_long:['Marine ship side / simplex, long carrier (> 1 min)','--ship_long'],
+  coast:['Marine coast station, call length','--coast'],coast_long:['Marine coast station, long carrier (> 1 min)','--coast_long'],
+  ham:['2 m amateur radio, call length','--ham'],ham_long:['2 m amateur radio, long carrier (> 1 min)','--ham_long'],
   land:['Land mobile radio, call length','--land'],land_long:['Land mobile radio, long carrier (> 1 min)','--land_long'],unknown:['Unknown / undefined','--unknown']};
-const KIND={coast:'--coast',ais:'--ais',land:'--land',off:'--unknown'};
+const KIND={coast:'--coast',ais:'--ais',land:'--land',off:'--unknown',ship:'--ship',ham:'--ham'};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const f2x=f=>(f-I.f0)/I.bin_mhz+0.5;           // MHz -> image column (centre of bin)
 const fmtD=d=>d<60?d.toFixed(1)+' s':Math.floor(d/60)+' min '+Math.round(d%60)+' s';
@@ -126,13 +128,19 @@ document.title='Survey analysis · '+S.label;
 el('lede').innerHTML=S.lede;
 el('foot').textContent='Built by scripts/build_survey_analysis.py from the original capture files (read-only).';
 // legend with show/hide
-const shown={coast:1,coast_long:1,land:1,land_long:1,unknown:1};
+const shown={ship:1,ship_long:1,coast:1,coast_long:1,ham:1,ham_long:1,land:1,land_long:1,unknown:1};
+// this recording's band plan: legend entries for the kinds it has, and its own method text
+const PL=S.plan||'ais', HAS={ais:['coast','coast_long','land','land_long','unknown'],marine:['ship','ship_long','coast','coast_long','land','land_long','unknown'],ham:['ham','ham_long','unknown']}[PL];
+for(const k of Object.keys(CLS)) if(!HAS.includes(k)) delete CLS[k];
+if(S.centre_mhz) el('mctr').textContent=S.centre_mhz.toFixed(3);
+if(PL==='marine') el('mplan').innerHTML='Frequencies are matched to the marine VHF channel plan (ITU Radio Regulations Appendix 18). 156.025–157.425 MHz is the <b>ship side</b>: the ship half of the duplex channels and the simplex channels (ships and coast stations on one frequency), including ch 16 (156.800 MHz, distress, safety and calling), ch 70 (156.525 MHz, digital selective calling: short data bursts), ch 06 (intership safety) and ch 13 (bridge-to-bridge). 160.625–162.025 MHz is the <b>shore side</b> of the duplex channels (coast stations answer 4.6 MHz above the ship), and 161.975 / 162.025 MHz are the two AIS channels. 157.44–160.60 MHz, the part of 160.97–161.47 MHz whose ship-side twins are simplex, and the band above 162.05 MHz are land mobile radio, taken on 12.5 kHz channels. The bins here are 8.1 kHz wide, about a third of a marine channel, so neighbouring channels can spill into each other.';
+if(PL==='ham') el('mplan').innerHTML='Frequencies are matched to the North American 2 m amateur band plan (ARRL; the ISS was over Mexico, the US, Canada and the Labrador Sea), on a 10 kHz raster: CW and moonbounce, SSB weak signal, beacons, satellite sub-bands (144.30–144.50 and 145.80–146.00 MHz), FM repeater inputs and outputs and FM simplex. 144.390 MHz is APRS packet in North America. The ISS\'s own amateur radio station (ARISS) transmits voice on 145.800 MHz and APRS packet on 145.825 MHz from a few metres away, so it can swamp that part of the band. There are no AIS channels in this recording.';
 el('legend').innerHTML=Object.entries(CLS).map(([k,[n,c]])=>`<label><input type="checkbox" data-c="${k}" checked><span class="sw" style="border-color:var(${c})"></span>${n} (${S.counts[k]||0})</label>`).join('')
-  +`<label><span class="sw" style="border-color:var(--ais);background:var(--ais)"></span>AIS channels (band only)</label>`;
+  +(PL!=='ham'?`<label><span class="sw" style="border-color:var(--ais);background:var(--ais)"></span>AIS channels (band only)</label>`:'');
 el('legend').addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;shown[c]=e.target.checked;
   document.querySelectorAll('.ev.c_'+c).forEach(r=>r.style.display=shown[c]?'':'none');});
 // image + svg
-el('wfimg').src=I.src+'?v=202612240148';
+el('wfimg').src=I.src+'?v=202612240509';
 const H=I.h, W=I.w, svg=el('svg');
 svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
 const NS='http://www.w3.org/2000/svg';
@@ -156,10 +164,10 @@ const span=I.w*I.bin_mhz, pct=f=>((f-I.f0+I.bin_mhz/2)/span*100);
 A.bands.forEach(b=>{const d=document.createElement('div');
   const a=Math.max(pct(b.f0),0), z=Math.min(pct(b.f1),100);
   d.style.left=a+'%';d.style.width=(z-a)+'%';d.style.background=css(KIND[b.kind]);d.textContent=(z-a)<4&&innerWidth<600?'':b.label;d.title=b.label;d.__d={t:'band',b};el('strip').appendChild(d);});
-let tk='';const every=innerWidth<600?2:1;
-for(let f=Math.ceil(I.f0*40)/40;f<=S.f1+1e-6;f+=0.025){const p=pct(f);const major=Math.abs(f*10-Math.round(f*10))<1e-6&&Math.round(f*10)%every==0;
+let tk='';const every=innerWidth<600?2:1, [mn,mj]=span>5?[0.25,1]:span>2?[0.1,0.5]:[0.025,0.1];
+for(let k=Math.ceil(I.f0/mn-1e-6);k*mn<=S.f1+1e-6;k++){const f=k*mn, p=pct(f), q=f/mj, major=Math.abs(q-Math.round(q))<1e-6&&Math.round(q)%every==0;
   tk+=major?`<i style="left:${p}%"></i><span style="left:${Math.min(Math.max(p,3),97)}%">${f.toFixed(1)}</span>`:`<b style="left:${p}%"></b>`;}
-tk+=innerWidth<600?`<span style="left:${pct(162)}%;top:14px;color:var(--ais)">AIS 1·2</span>`:`<span style="left:${pct(161.975)}%;top:14px;color:var(--ais)">AIS 1</span><span style="left:${pct(162.025)}%;top:14px;color:var(--ais)">AIS 2</span>`;
+if(S.f0<=161.975&&S.f1>=162.025) tk+=innerWidth<600||span>2?`<span style="left:${pct(162)}%;top:14px;color:var(--ais)">AIS</span>`:`<span style="left:${pct(161.975)}%;top:14px;color:var(--ais)">AIS 1</span><span style="left:${pct(162.025)}%;top:14px;color:var(--ais)">AIS 2</span>`;
 el('ticks').innerHTML=tk;
 // zoom: pixels per second
 let Z=2;
@@ -173,7 +181,7 @@ function layout(){
 document.querySelector('.zoom').addEventListener('click',e=>{if(e.target.dataset.z){Z=+e.target.dataset.z*2;layout();}});
 addEventListener('resize',layout); layout();
 // info and tooltip
-const KINDN={coast:'Marine VHF coast-station channel',ais:'AIS channel',land:'Land mobile frequency',off:'Between marine channels'};
+const KINDN={coast:'Marine VHF coast-station channel',ais:'AIS channel',land:'Land mobile frequency',off:'Between marine channels',ship:'Marine VHF ship side or simplex channel',ham:'2 m amateur band'};
 function chHTML(c){
   return `<h3>${c.name}${c.kind!='land'?' · '+c.fc.toFixed(3)+' MHz':''}</h3><div class="k">${KINDN[c.kind]}</div>
   <div class="what">${c.service}.</div>
@@ -189,7 +197,7 @@ function evHTML(e){
   <span class="k">ISS over</span> ${e.where.over} (${e.where.lat}°, ${e.where.lon}°)</p>
   <div class="what"><b>Likely:</b> ${e.what} The transmitter was within about 2,300 km of the ISS.</div>`;
 }
-function bandHTML(b){return `<h3>${b.label}</h3><div class="k">${b.f0<161.5?161.5:b.f0.toFixed(4).replace(/0+$/,'')}–${b.f1>162.5?162.5:b.f1.toFixed(4).replace(/0+$/,'')} MHz</div><div class="what">${b.text}</div>`;}
+function bandHTML(b){const lo=Math.max(b.f0,S.f0), hi=Math.min(b.f1,S.f1+S.bin_khz/1000);return `<h3>${b.label}</h3><div class="k">${lo.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')}–${hi.toFixed(4).replace(/0+$/,'').replace(/\.$/,'')} MHz</div><div class="what">${b.text}</div>`;}
 const html=d=>d.t=='ch'?chHTML(d.c):d.t=='ev'?evHTML(d.e):bandHTML(d.b);
 const tip=el('tip'); let pinned=null;
 function show(d){el('infoBody').innerHTML=html(d);}
