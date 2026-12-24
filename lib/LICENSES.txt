@@ -28,6 +28,10 @@ data/shipping_lanes.js - the "Shipping lanes" menu: Benden, P. (2022). Global Sh
 data/insights.js - the Insights panel, computed from this site's own data (scripts/build_insights.py); place names
   from Natural Earth marine areas and countries (public domain); lane matches from the shipping lanes above.
 
+data/watchlist.js - the "Watchlist" panel (scripts/build_watchlists.py): matches of this site's tracks against the
+  US Treasury OFAC SDN list (vessel entries; a US government work), plus dark gaps from this site's own data.
+  Only the matches are included, not the lists. Lists are today's; the ship data is from 2016-17.
+
 data/eez.js - the "EEZ boundaries" menu: Flanders Marine Institute (2023). Maritime Boundaries Geodatabase:
   Exclusive Economic Zones (200NM), version 12. Available online at https://www.marineregions.org/ .
   https://doi.org/10.14284/632 . Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). This is a

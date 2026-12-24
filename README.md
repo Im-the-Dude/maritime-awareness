@@ -27,11 +27,17 @@ Maritime Awareness Payload, with the ISS ground track and its AIS radio horizon.
 * *EEZ boundaries* menu (☰ on phones): one switch for all exclusive economic zones, a switch per country (with
   search, all/none and "only"), and *Highlight ships inside the EEZs shown*, which greys out the ships outside
   them and makes the legend count only the ships inside (`data/eez.js`, loaded when first used)
-* Spectrum survey stories open in a tall side panel (full screen on phones); the 7 Dec 2016 story shows the
+* *Watchlist* panel (☰ on phones): pick an EEZ and tick categories (sanctioned: US Treasury OFAC SDN vessel
+  entries; IUU fishing: Combined IUU Fishing Vessel List, once downloaded by hand; piracy reports: NGA ASAM;
+  dark: the viewer's own AIS-gap rule) to list and ring every matching ship that was in or crossed that zone,
+  with how each match was made (IMO, MMSI, name). The ship data covers only Sept 2016 - June 2017, while GLASS
+  was operating; the lists are today's (`data/watchlist.js`, loaded when first opened; scripts/build_watchlists.py)
+* Spectrum survey stories open in a side panel that can be dragged anywhere by its title and resized from its
+  corner (double-click the title to put it back; full screen on phones); the 7 Dec 2016 story shows the
   keyed pulses' waterfall, and the surveys analysed so far link to a detailed analysis page (`survey_<id>.html`)
   where every band, channel and transmission can be hovered or clicked to see what it likely is
 * Layout on a computer: ship filters on the left (*Vessel type*, *Find ship*, *GLASS Data Log*), map layers
-  and surveys on the right (*Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*; one open at a time, so the
+  and surveys on the right (*Spectrum surveys*, *Shipping lanes*, *EEZ boundaries*, *Watchlist*; one open at a time, so the
   open one gets the full height); the survey waterfall and the ship card sit just left of the right-hand column
 * *About the payload* (`about.html`, with NASA's photo of the installed hardware in `img/`) and *Key*
   (`key.html`, with a small drawn sample of each symbol, line style and colour) pages, linked from the header

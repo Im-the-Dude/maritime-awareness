@@ -33,6 +33,11 @@
   #leftcol{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;width:250px;max-height:calc(100% - 60px);z-index:4}
   /* right-hand column: map layers and survey info (filters stay on the left); top and height are set by placeRight() */
   #rightcol{position:absolute;right:12px;top:132px;display:flex;flex-direction:column;gap:8px;width:250px;max-height:calc(100% - 144px);z-index:4}
+  /* one right-hand panel open: the closed ones shrink to slim title rows, so the open one gets the room */
+  html:not(.phone) #rightcol:has(> div:not(.collapsed)){gap:4px} html:not(.phone) #rightcol:has(> div:not(.collapsed)) > div.collapsed{padding:3px 10px}
+  html:not(.phone) #rightcol:has(> div:not(.collapsed)) > div.collapsed h3{font-size:12px}
+  #watch #wlCats{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px} #watch #wlCats label{white-space:nowrap;min-width:0}
+  #watch.picked #wlIntro{display:none}
   #rightcol #surveys{flex:0 1 auto;min-height:0;display:flex;flex-direction:column} #rightcol #surveys.collapsed{flex:none} #rightcol #svList{max-height:none}
   #rightcol #lnList{max-height:none;min-height:80px;flex:1 1 0} #rightcol #ezList{max-height:none;min-height:90px;flex:1 1 0} #rightcol #lanes:not(.collapsed),#rightcol #eez:not(.collapsed){flex:1 1 auto}
   #rightcol #ezBody,#rightcol #lnBody{min-height:0;flex:1 1 auto}
@@ -71,6 +76,10 @@
   #storyPanel{position:absolute;left:272px;top:12px;bottom:12px;width:min(480px,calc(100% - 290px));z-index:6;display:none;flex-direction:column;
     background:rgba(12,19,34,.96);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.45);padding:12px 14px 12px 16px;box-sizing:border-box}
   #storyPanel.open{display:flex}
+  html:not(.phone) #spHead{cursor:move;touch-action:none;user-select:none} #spHead button{cursor:pointer}
+  html:not(.phone) #storyPanel.moved{bottom:auto;resize:both;overflow:hidden;min-width:280px;min-height:200px;z-index:46;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+  html:not(.phone) #storyPanel.moved::after{content:'';position:absolute;right:2px;bottom:2px;width:10px;height:10px;pointer-events:none;border-right:2px solid #5a6b8c;border-bottom:2px solid #5a6b8c;border-radius:0 0 3px 0}
+  #spHint{flex:none;font-size:11px;color:var(--muted);margin-top:1px} html.phone #spHint{display:none}
   #spHead{display:flex;align-items:flex-start;gap:8px;flex:none} #spTitle{flex:1;min-width:0;font-size:15px;line-height:1.3}
   #spClose{flex:none;width:30px;height:28px;padding:0;font-size:15px;line-height:1}
   #spMeta{flex:none;color:var(--muted);font-size:12.5px;margin:5px 0 4px;line-height:1.4}
@@ -212,6 +221,19 @@
   #ezCount{color:#9fe0ff} #ezCount:empty{display:none} #ezNote{color:var(--muted);font-size:10.5px;line-height:1.35} #ezNote a{color:var(--accent)}
   html.phone #menuBody #eez{background:#0f1729;backdrop-filter:none;font-size:13px}
   html.phone #ezList{max-height:34vh} html.phone #ezList .er{padding:4px}
+  #watch{background:rgba(18,27,46,.88);border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(3px);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #watch.collapsed{flex:none} #watch h3{cursor:pointer;user-select:none;margin:0;flex:none} #watch.collapsed #wlBody{display:none}
+  #wlBody{margin-top:6px;font-size:12px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0}
+  #wlIntro,#wlNote{color:var(--muted);font-size:10.5px;line-height:1.35} #wlNote a,#wlIntro a{color:var(--accent)}
+  #wlZone{background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:5px;font:inherit;padding:3px 4px;width:100%}
+  #wlCats{display:flex;flex-direction:column;gap:2px} #wlCats label{display:flex;align-items:center;gap:5px} #wlCats label.off{opacity:.5}
+  #wlCats .m,#wlList .m{color:var(--muted);font-size:10.5px} .wsw{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid;flex:none}
+  #wlState{color:#9fe0ff} #wlState:empty{display:none}
+  #wlList{display:flex;flex-direction:column;gap:1px;max-height:30vh;min-height:0;overflow-y:auto;border:1px solid var(--line);border-radius:5px;padding:2px} #wlList:empty{display:none}
+  #wlList .wr{padding:3px 5px;border-radius:4px;cursor:pointer;line-height:1.3} #wlList .wr:hover,#wlList .wr.on{background:#1c2a45}
+  #wlList .wr b{font-weight:600} #wlList .tg{display:inline-block;font-size:10px;border-radius:3px;padding:0 4px;margin-right:3px;border:1px solid}
+  #rightcol #watch:not(.collapsed){flex:1 1 auto} #rightcol #wlBody{min-height:0;flex:1 1 auto} #rightcol #wlList{max-height:none;min-height:80px;flex:1 1 auto}
+  html.phone #menuBody #watch{background:#0f1729;backdrop-filter:none;font-size:13px} html.phone #wlList{max-height:40vh} html.phone #wlList .wr{padding:6px 5px}
   #insBtn{position:absolute;top:82px;right:54px;width:62px;padding:5px 0;font-size:11.5px;font-weight:600;z-index:4;border-radius:7px;background:rgba(18,27,46,.9)}
   #insBtn.on{background:var(--accent);color:#04121f;border-color:var(--accent)}
   #insPanel{position:absolute;right:124px;top:12px;width:350px;max-height:min(calc(100% - 24px),max(62%,420px));z-index:7;display:none;flex-direction:column;background:rgba(14,21,38,.96);border:1px solid var(--line);border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.5);font-size:12px}
@@ -297,7 +319,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
     <canvas id="base"></canvas>
     <canvas id="ships"></canvas>
     <canvas id="issc"></canvas>
-    <div id="storyPanel" role="dialog" aria-modal="false" aria-labelledby="spTitle"><div id="spHead"><b id="spTitle"></b><button id="spClose" title="Close the story" aria-label="Close the story">✕</button></div><div id="spMeta"></div><div id="spBody"></div></div>
+    <div id="storyPanel" role="dialog" aria-modal="false" aria-labelledby="spTitle"><div id="spHead"><b id="spTitle"></b><button id="spClose" title="Close the story" aria-label="Close the story">✕</button></div><div id="spHint">Drag the title to move this panel off the globe (then drag its corner to resize it); double-click the title to put it back.</div><div id="spMeta"></div><div id="spBody"></div></div>
     <div id="leftcol">
       <div id="legend"><h3 id="legendHead">Vessel type <span id="legendArrow">▾</span></h3><div id="legendAll"><a id="catAll">show all</a><a id="catNone">hide all</a></div><div id="legendItems"></div><div id="stats"></div></div>
       <div id="search"><input id="q" type="search" placeholder="Find ship: name, MMSI, IMO, call sign" autocomplete="off" spellcheck="false" aria-label="Find a ship by name, MMSI, IMO number or call sign"><div id="results"></div></div>
@@ -324,6 +346,21 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
         <div id="ezTools"><span id="ezSel"></span><a id="ezAllOn">all</a><a id="ezAllOff">none</a></div>
         <div id="ezList"></div>
         <div id="ezNote">EEZs: Flanders Marine Institute (2023), <i>Maritime Boundaries Geodatabase: Exclusive Economic Zones (200NM)</i>, version 12, <a href="https://www.marineregions.org/" target="_blank" rel="noopener">marineregions.org</a>, <a href="https://doi.org/10.14284/632" target="_blank" rel="noopener">doi:10.14284/632</a>; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Simplified for display (about 5 km detail). Boundaries have no legal value. <a href="key.html#eez" target="_blank" rel="noopener">What these mean</a></div>
+      </div></div>
+      <div id="watch" class="collapsed"><h3 id="wlHead">Watchlist <span id="wlArrow">▸</span></h3><div id="wlBody">
+        <div id="wlIntro">Ships on public watchlists, or that went dark, that were in or crossed an EEZ. Covers only Sept 2016 – June 2017, while GLASS was operating.</div>
+        <select id="wlZone" aria-label="Pick an EEZ"><option value="">Pick an EEZ…</option></select>
+        <div id="wlCats">
+          <label title="US Treasury OFAC sanctions (SDN) list, vessel entries: shadow-fleet tankers and other blocked ships"><input type="checkbox" data-c="s" checked><span class="wsw" style="border-color:#ff4d6d"></span>Sanctioned <span class="m" data-n="s"></span></label>
+          <label title="Combined IUU Fishing Vessel List: illegal, unreported and unregulated fishing"><input type="checkbox" data-c="u" checked><span class="wsw" style="border-color:#ffb020"></span>IUU fishing <span class="m" data-n="u"></span></label>
+          <label title="Piracy and armed-robbery reports (NGA ASAM): ships named in a report or near one"><input type="checkbox" data-c="p" checked><span class="wsw" style="border-color:#c77dff"></span>Piracy <span class="m" data-n="p"></span></label>
+          <label title="This viewer's own dark-ship rule: days with no AIS fix while GLASS heard other ships along the way"><input type="checkbox" data-c="d"><span class="wsw" style="border-color:#7a8cff;border-style:dashed"></span>Went dark <span class="m" data-n="d"></span></label>
+          <label title="Also list matches on the vessel name alone (weak: often a different ship with the same name)"><input type="checkbox" id="wlWeak"> name-only too</label>
+          <label title="Grey out every ship that is not in the list below"><input type="checkbox" id="wlGrey"> grey out others</label>
+        </div>
+        <div id="wlState"></div>
+        <div id="wlList"></div>
+        <div id="wlNote"></div>
       </div></div>
     </div>
     <button id="layerBtn" title="Switch to satellite imagery" aria-label="Switch map style"><span id="layerThumb"></span><span class="lbl" id="layerLbl">Satellite</span></button>
@@ -400,7 +437,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="lib/world.js"></script>
-<script src="data/surveys/index.js?v=202612240000"></script>
+<script src="data/surveys/index.js?v=202612240148"></script>
 <script>
 (async function(){
 "use strict";
@@ -408,7 +445,7 @@ document.documentElement.classList.toggle('phone',PHONE_MQ.matches);
 // error page (HTML) while a new version is being deployed, and one bad answer should not stop the whole load.
 async function retry(url,read){ let err;
   for(let k=0;k<4;k++){ if(k) await new Promise(r=>setTimeout(r,1000*2**(k-1)));
-    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612240000'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
+    try{ const r=await fetch(url+(url.includes('?')?'':'?v=202612240148'),k?{cache:'reload'}:{}); if(!r.ok) throw new Error(url+': HTTP '+r.status); return await read(r); }
     catch(e){ err=e; } }
   throw err; }
 const getJSON=url=>retry(url,async r=>{ const tx=await r.text(); try{ return JSON.parse(tx); } catch(e){ throw new Error(url+': not JSON'); } });
@@ -759,6 +796,7 @@ function drawShips(){
   const counts=new Array(CATS.length).fill(0), paths=CATS.map(()=>new Path2D()), fpaths=CATS.map(()=>new Path2D()), hpaths=CATS.map(()=>new Path2D()), fhpaths=CATS.map(()=>new Path2D()), ticks=CATS.map(()=>new Path2D()), trails=CATS.map(()=>Array.from({length:TRB},()=>new Path2D()));
   drawn=[]; let total=0; const predTrail=new Path2D(), predRing=new Path2D(); trailSkipped=0;
   const ezh=typeof EZ!=='undefined'&&EZ.on&&EZ.hl&&!!EZ.d; const outside=new Path2D(); let nOut=0;
+  const wlh=typeof WL!=='undefined'&&WL.hit, wlg=wlh&&WL.grey, wlRing=WL_COL.map(()=>new Path2D());
   for(let i=0;i<NS;i++){
     const c=SHIPS[i][2]; if(!catOn[c]||(VF[c]&&!vfOK(i,c))){ PRES[i]=0; continue; }
     const p=shipPos(i,t); if(!p){ PRES[i]=0; continue; }
@@ -767,7 +805,8 @@ function drawShips(){
     if(!visible(p.lon,p.lat)) continue;
     const xy=projection([p.lon,p.lat]); if(!xy) continue;
     const x=xy[0], y=xy[1]; if(x<-20||y<-20||x>W+20||y>H+20) continue;
-    if(ezh && !ezShipIn(i,p.lat,p.lon)){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); drawn.push([x,y,i,p.j,p.interp,p.pred]); nOut++; continue; }
+    if(wlh && WL.hit[i]){ const rp=wlRing[WL.hit[i]-1], rr2=r+3.4; rp.moveTo(x+rr2,y); rp.arc(x,y,rr2,0,6.2832); }
+    if((ezh && !ezShipIn(i,p.lat,p.lon)) || (wlg && !WL.hit[i])){ outside.moveTo(x+r,y); outside.arc(x,y,r,0,6.2832); drawn.push([x,y,i,p.j,p.interp,p.pred]); nOut++; continue; }
     counts[c]++; total++;
     const ho=S.hollow && p.interp, rr=ho?r+0.5:r, fa=(now-APPEAR[i])/FADE;
     const fd=fa<1, tk=fd?new Path2D():ticks[c], tr=fd?Array.from({length:TRB},()=>new Path2D()):trails[c];   // fading ships get their own tick/trail paths
@@ -800,6 +839,7 @@ function drawShips(){
   if(S.trail>0){ sctx.lineWidth=1; CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; trails[c].forEach((pp,b)=>{ sctx.globalAlpha=TRA[b]; sctx.stroke(pp); }); }); sctx.globalAlpha=1;
     sctx.globalAlpha=.6; sctx.strokeStyle=PRED; sctx.lineWidth=1.1; sctx.setLineDash([1.5,3]); sctx.stroke(predTrail); sctx.setLineDash([]); sctx.globalAlpha=1; }
   sctx.strokeStyle=PRED; sctx.lineWidth=1.2; sctx.stroke(predRing);
+  if(wlh){ sctx.lineWidth=1.8; WL_COL.forEach((c,k)=>{ sctx.strokeStyle=c; sctx.setLineDash(k===3?[2.5,2]:[]); sctx.stroke(wlRing[k]); }); sctx.setLineDash([]); }
   sctx.lineWidth=r>=2?1.3:1.1;
   sctx.globalAlpha=.42; CATS.forEach((_,c)=>{ sctx.fillStyle=catColor[c]; sctx.fill(fpaths[c]); sctx.strokeStyle=catColor[c]; sctx.stroke(fhpaths[c]); }); sctx.globalAlpha=1;
   CATS.forEach((_,c)=>{ sctx.strokeStyle=catColor[c]; sctx.stroke(hpaths[c]); });
@@ -1086,7 +1126,7 @@ window.SURVEY_LOADED=r=>{ const p=SV.pend[r.id]; if(p){ delete SV.pend[r.id]; p(
 function svLoad(id){
   if(SV.cache[id]) return Promise.resolve(SV.cache[id]);
   return new Promise((res,rej)=>{ SV.pend[id]=r=>prepWF(r).then(()=>{ SV.cache[id]=r; res(r); },rej);
-    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612240000'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
+    const sc=document.createElement('script'); sc.src='data/surveys/'+id+'.js?v=202612240148'; sc.onerror=()=>{ delete SV.pend[id]; rej(new Error('could not load '+id)); }; document.head.appendChild(sc); });
 }
 function wfImage(src,L,scale){   // grey PNG (level*scale, 0 = no data) -> colour canvas
   return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
@@ -1103,7 +1143,7 @@ function svLoadHi(r){
   if(r.wfHi||r.hiLoading||!r.wf_hi) return; r.hiLoading=true; requestDraw();
   SVHI.pend[r.id]=o=>wfImage(o.wf,o.wf_levels,o.wf_scale).then(c=>{ r.wfHi={c,rps:o.wf_rows_per_s,f0:o.wf_f0_mhz,f1:o.wf_f1_mhz,cols:o.wf_cols}; r.hiLoading=false; requestDraw(); },
     ()=>{ r.hiLoading=false; r.hiFailed=true; requestDraw(); });
-  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi+'?v=202612240000'; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
+  const sc=document.createElement('script'); sc.src='data/surveys/'+r.wf_hi+'?v=202612240148'; sc.onerror=()=>{ delete SVHI.pend[r.id]; r.hiLoading=false; r.hiFailed=true; requestDraw(); }; document.head.appendChild(sc);
 }
 const svFmt=t=>{ const d=new Date(t*1000); return d.toUTCString().slice(5,16)+' '+d.toISOString().slice(11,16); };
 const svDur=n=>{ n=Math.round(n); if(n<90) return n+' s'; const m=Math.floor(n/60), r=n%60; return m+' min'+(r?' '+r+' s':''); };   // recording length, e.g. 15 min 2 s
@@ -1117,7 +1157,7 @@ const svTip=r=>`Original name: ${r.label} · folder ${r.folder} · ${svDur(r.sec
 svList.innerHTML=SURV.map(r=>`<div class="sv" data-id="${r.id}" title="${esc(svTip(r))}"><span class="lv">${svLevelTxt(r)}</span><b>${svFmt(r.t0)}</b><br><span class="m">${esc(r.area||r.label)}<br>${svRange(r)} · ${svDur(r.seconds)}</span>${r.story?`<br><a class="stl" data-story="${r.id}" role="button">Read the story ›</a>`:''}${r.analysis?`<br><a class="anl" href="${esc(r.analysis.page)}" target="_blank" rel="noopener">Click for detailed analysis ›</a>`:''}</div>`).join('');   // band, how long it ran; the story shows on the picked row
 el('svNote').textContent=SURV.length?`${SURV.length} recordings. Pick one to jump to its ISS pass at real-time speed. Levels: median AIS channel A / B above the noise floor.`:'No survey data found (data/surveys/index.js).';
 // right-hand column: one panel open at a time on desktop, so the open one gets the column's whole height
-function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['surveys',()=>setSurveys(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
+function rcSolo(keep){ if(isPhone()) return; for(const [id,f] of [['surveys',()=>setSurveys(false)],['lanes',()=>setLanes(false)],['eez',()=>setEEZ(false)],['watch',()=>setWatch(false)]]) if(id!==keep && !el(id).classList.contains('collapsed')) f(); }
 function setSurveys(open){ if(open) rcSolo('surveys'); el('surveys').classList.toggle('collapsed',!open); el('svArrow').textContent=open?'▾':'▸'; }
 el('svHead').onclick=()=>setSurveys(el('surveys').classList.contains('collapsed'));
 svList.addEventListener('click',e=>{ if(e.target.closest('.anl')){ e.stopPropagation(); return; } const a=e.target.closest('.stl'); if(a){ e.stopPropagation(); storyOpen(a.dataset.story); return; }
@@ -1139,13 +1179,30 @@ function storyOpen(id){
   el('spBody').scrollTop=0; el('storyPanel').classList.add('open'); el('storyPanel').dataset.id=id; storyFit();
   if(isPhone()) el('spClose').focus(); }
 function storyFit(){   // computers: widen the panel (up to 720 px, as room allows), then shrink the text a little (to 12 px), until the whole story shows without scrolling
-  const p=el('storyPanel'), b=el('spBody'); p.style.width=''; b.style.fontSize=''; if(isPhone()) return;
+  const p=el('storyPanel'), b=el('spBody'); b.style.fontSize=''; if(isPhone()) return;
+  if(SPP.moved){ placeSp(); return; }   // moved by the user: keep their place and size
+  p.style.width='';
   const room=p.parentNode.clientWidth-p.offsetLeft-20;
   for(let w=p.offsetWidth+80; w<=Math.min(720,room) && b.scrollHeight>b.clientHeight+1; w+=80) p.style.width=w+'px';
   for(let f=14; f>=12 && b.scrollHeight>b.clientHeight+1; f-=0.5) b.style.fontSize=f+'px';
   const fig=b.querySelector('.spImg'); if(fig){ fig.style.width=''; for(let fw=34; fw>=20 && b.scrollHeight>b.clientHeight+1; fw-=2) fig.style.width=fw+'%'; } }   // then a smaller picture
-window.addEventListener('resize',()=>{ if(el('storyPanel').classList.contains('open')) storyFit(); });
+window.addEventListener('resize',()=>{ const p=el('storyPanel'); if(isPhone()&&SPP.moved){ SPP.moved=false; p.classList.remove('moved'); for(const k of ['left','top','width','height']) p.style[k]=''; } if(p.classList.contains('open')) storyFit(); });
 function storyClose(){ el('storyPanel').classList.remove('open'); }
+// computers: drag the story panel by its title bar to anywhere in the window (off the globe); drag the bottom-right corner to resize; double-click the title bar to put it back
+const SPP={moved:false,x:0,y:0,w:0,h:0};
+function placeSp(){ const p=el('storyPanel'), st=p.parentNode;
+  SPP.w=Math.max(280,Math.min(SPP.w,st.clientWidth)); SPP.h=Math.max(200,Math.min(SPP.h,st.clientHeight));
+  SPP.x=Math.max(0,Math.min(SPP.x,st.clientWidth-SPP.w)); SPP.y=Math.max(0,Math.min(SPP.y,st.clientHeight-SPP.h));
+  p.style.left=SPP.x+'px'; p.style.top=SPP.y+'px'; p.style.width=SPP.w+'px'; p.style.height=SPP.h+'px'; }
+function spReset(){ const p=el('storyPanel'); SPP.moved=false; p.classList.remove('moved'); for(const k of ['left','top','width','height']) p.style[k]=''; storyFit(); }
+{ const hd=el('spHead'), p=el('storyPanel'); let drag=null;
+  hd.addEventListener('pointerdown',e=>{ if(isPhone()||e.target.closest('button')||e.button>0) return;
+    if(!SPP.moved){ SPP.x=p.offsetLeft; SPP.y=p.offsetTop; SPP.w=p.offsetWidth; SPP.h=p.offsetHeight; SPP.moved=true; p.classList.add('moved'); placeSp(); }
+    drag={id:e.pointerId,x:e.clientX-SPP.x,y:e.clientY-SPP.y}; hd.setPointerCapture(e.pointerId); e.preventDefault(); });
+  hd.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; SPP.x=e.clientX-drag.x; SPP.y=e.clientY-drag.y; placeSp(); });
+  const end=e=>{ if(drag&&e.pointerId===drag.id) drag=null; }; hd.addEventListener('pointerup',end); hd.addEventListener('pointercancel',end);
+  hd.addEventListener('dblclick',e=>{ if(!isPhone()&&!e.target.closest('button')&&SPP.moved) spReset(); });
+  new ResizeObserver(()=>{ if(SPP.moved&&!isPhone()&&p.classList.contains('open')){ SPP.w=p.offsetWidth; SPP.h=p.offsetHeight; } }).observe(p); }
 el('spClose').onclick=storyClose;
 el('wfStoryBtn').onclick=()=>{ if(SV.cur) storyOpen(SV.cur.id); };
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && el('storyPanel').classList.contains('open')){ storyClose(); e.stopPropagation(); } },true);
@@ -1299,12 +1356,12 @@ el('legendHead').onclick=()=>setLegend(el('legend').classList.contains('collapse
 if(window.innerWidth<=700 && !isPhone()) setLegend(false);
 // ---------- phone layout: slim header with an (?) button, one bottom bar, filters/search/options in a ☰ sheet
 function isPhone(){ return document.documentElement.classList.contains('phone'); }
-const homes={}; for(const id of ['legend','search','surveys','dlog','lanes','eez','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
+const homes={}; for(const id of ['legend','search','surveys','dlog','lanes','eez','watch','optsRow']){ const n=el(id); homes[id]={parent:n.parentNode,next:n.nextSibling}; }
 function setMenu(open){ el('menuPanel').classList.toggle('open',open); el('menuBtn').classList.toggle('primary',open); if(open){ setAbout(false); if(INS&&INS.open) setIns(false); } }
 function setAbout(open){ el('aboutPop').classList.toggle('open',open);
   if(open){ el('aboutBody').innerHTML=`<b>About this data</b><p>${el('subtitle').textContent}</p><p>Drag to rotate or pan · pinch or +/− to zoom · double-tap to zoom there · tap a ship for its track · ☰ for vessel filters, ship search and display options.</p><p><a href="about.html" target="_blank" rel="noopener">About the payload</a> · <a href="key.html" target="_blank" rel="noopener">Key / glossary</a></p>`; setMenu(false); } }
 function applyPhone(){ const ph=PHONE_MQ.matches; document.documentElement.classList.toggle('phone',ph);
-  for(const id of ['legend','search','surveys','dlog','lanes','eez','optsRow']){ const n=el(id);
+  for(const id of ['legend','search','surveys','dlog','lanes','eez','watch','optsRow']){ const n=el(id);
     if(ph) el('menuBody').appendChild(n); else homes[id].parent.insertBefore(n,homes[id].next); }
   if(ph){ setLegend(true); setSurveys(true); setDlog(true); } else { setMenu(false); setAbout(false); }
   if(INS.d){ insPrep(); if(INS.open) insRender(); }
@@ -1361,7 +1418,7 @@ var VM={d:null,loading:false,mm:null,code:null,flags:[],midFlag:new Map(),open:-
 var VF=CATS.map(()=>null);   // per group: null = no filter, else {sub:Set|null, flag:Set|null}
 var VSUBB=new Int16Array(NS).fill(-1), VFLG=new Int16Array(NS).fill(-1);
 function vmLoad(){ if(VM.d||VM.loading) return Promise.resolve(); VM.loading=true;
-  return jsLoad('data/vessel_meta.js?v=202612240000','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
+  return jsLoad('data/vessel_meta.js?v=202612240148','VESSEL_META').then(d=>{ VM.d=d; delete window.VESSEL_META; VM.mm=b64arr(d.mmsi,Int32Array); VM.code=b64arr(d.code,Uint8Array);
     const ix=new Map(); for(const [mid,name,full] of d.mids){ if(!ix.has(name)){ ix.set(name,VM.flags.length); VM.flags.push({name,full,mids:[]}); } const k=ix.get(name); VM.flags[k].mids.push(mid); if(!VM.flags[k].full.includes(full)) VM.flags[k].full+=' / '+full; VM.midFlag.set(mid,k); }
     VM.unalloc=VM.flags.length; VM.flags.push({name:'Unallocated MID',full:'The MMSI starts with digits the ITU has not allocated to any country'});
     VM.none=VM.flags.length; VM.flags.push({name:'No country',full:'Not a ship MMSI (e.g. a placeholder such as 0 or 123456789, a SART or other device), so no country'});
@@ -1446,7 +1503,7 @@ function showInfo(i,p){
     info.innerHTML=`<div class="ihead"><h4>${nm}</h4><button class="ib" data-act="min" title="Minimize (keep the track on the map)" aria-label="Minimize">▾</button></div>`+
      `<div class="ibody"><div id="infoLive"></div>`+
      `<span class="k">Fixes in viewer</span> ${n.toLocaleString()} · ${stamp(TMIN[i]).slice(4,15)} → ${stamp(TMAX[i]).slice(4,15)}`+
-     (shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+
+     (shipSpottingLink(s)?`<div style="margin-top:4px">${shipSpottingLink(s)}</div>`:'')+wlInfo(i)+
      `<div style="margin-top:6px"><button data-act="first">Jump to first fix</button> <button data-act="close">Close</button></div></div>`+
      `<div class="ibar" data-act="restore" title="Show ship details" role="button" aria-label="Show details for ${nm}"><span class="dot" style="background:${catColor[s[2]]||'#ccc'}"></span><b>${nm}</b><span class="k">tap for details</span><button class="ib" data-act="close" title="Close" aria-label="Close">✕</button></div>`;
     info.style.display='block'; info.classList.toggle('min',S.infoMin); infoFor=i; infoLiveKey='';
@@ -1838,7 +1895,7 @@ function lnDecode(p){ const la=b64arr(p.lat,Int16Array), lo=b64arr(p.lon,Int16Ar
   for(let k=0;k<la.length;k++){ if(la[k]===32767){ if(cur.length>1) lines.push(cur); cur=[]; } else cur.push([lo[k]/100,la[k]/100]); }
   if(cur.length>1) lines.push(cur); return {type:'MultiLineString',coordinates:lines}; }
 function lnLoad(){ if(LN.d||LN.loading) return Promise.resolve(); LN.loading=true; el('lnState').textContent='loading…';
-  return jsLoad('data/shipping_lanes.js?v=202612240000','SHIPPING_LANES').then(d=>{ LN.d=d; for(const c of d.classes) LN.geo[c]=lnDecode(d.lanes[c]); delete window.SHIPPING_LANES;
+  return jsLoad('data/shipping_lanes.js?v=202612240148','SHIPPING_LANES').then(d=>{ LN.d=d; for(const c of d.classes) LN.geo[c]=lnDecode(d.lanes[c]); delete window.SHIPPING_LANES;
     LN.loading=false; el('lnState').textContent=''; lnList(); baseDirty=true; requestDraw(); })
     .catch(e=>{ LN.loading=false; el('lnState').textContent='could not load'; console.warn(e); }); }
 function lnSet(on){ LN.on=on; el('lnOn').checked=on; if(on) lnLoad(); baseDirty=true; requestDraw(); }
@@ -1869,7 +1926,7 @@ function ezDecode(g){   // Int16 lat/lon pairs in 1/100 degree; 32767 ends a rin
   for(const p of polys) p.forEach((r,k)=>{ const big=d3.geoArea({type:'Polygon',coordinates:[r]})>2*Math.PI; if(k===0?big:!big) r.reverse(); });
   return polys; }
 function ezLoad(){ if(EZ.d||EZ.loading) return Promise.resolve(); EZ.loading=true; el('ezState').textContent='loading…';
-  return jsLoad('data/eez.js?v=202612240000','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
+  return jsLoad('data/eez.js?v=202612240148','EEZ_DATA').then(d=>{ EZ.d=d; delete window.EEZ_DATA;
     for(const a of d.areas){ a.polys=ezDecode(a.g); delete a.g; }
     EZ.sel=new Uint8Array(d.groups.length).fill(1); EZ.cache=new Map();
     EZ.loading=false; el('ezState').textContent=''; ezList(); ezGeo(); baseDirty=true; requestDraw(); })
@@ -1918,6 +1975,75 @@ function drawEEZ(ctx){ if(typeof EZ==='undefined'||!EZ.on||!EZ.geo||!EZ.geo.coor
   ctx.beginPath(); path(EZ.geo); ctx.fillStyle='rgba(80,200,255,.09)'; ctx.fill('evenodd');
   ctx.strokeStyle='rgba(120,210,255,.6)'; ctx.lineWidth=1; ctx.stroke(); }
 
+// ----- Watchlist: ships on public watchlists (OFAC sanctions, Combined IUU list, NGA piracy reports) or with dark
+// gaps, cross-referenced with the EEZs they were in or crossed (scripts/build_watchlists.py). Loaded on first use.
+var WL={d:null,loading:false,zone:'',cats:{s:true,u:true,p:true,d:false},weak:false,grey:false,hit:null,rows:[],byI:null};
+const WL_COL=['#ff4d6d','#ffb020','#c77dff','#7a8cff'], WL_K=['s','u','p','d'],
+  WL_NAME={s:'Sanctioned',u:'IUU fishing',p:'Piracy report',d:'Went dark'},
+  WL_HOW={IMO:'IMO number matches','MMSI':'MMSI matches (MMSIs can be reused)','name+call':'name and call sign match',name:'name only (weak: may be another ship)',named:'named in the report',nearby:'within 100 km and 24 h of the report'};
+function wlDay(t){ return new Date((T0+t)*1000).toISOString().slice(0,10); }
+function wlLoad(){ if(WL.d||WL.loading) return; WL.loading=true; el('wlState').textContent='loading…';
+  Promise.all([jsLoad('data/watchlist.js?v=202612240148','WATCHLIST'),ezLoad()]).then(([d])=>{ WL.d=d; delete window.WATCHLIST; WL.loading=false; el('wlState').textContent='';
+    WL.byI=new Map(d.items.map(x=>[x.i,x]));
+    const zs=new Set(); for(const it of d.items){ for(const q of it.z) zs.add(q[0]); for(const g of it.d||[]) for(const z of g.z) zs.add(z); }
+    // the menu lists the EEZ groups (countries) of the EEZ menu that any listed ship touched
+    el('wlZone').innerHTML='<option value="">Pick an EEZ…</option>'+EZ.d.groups.map((g,k)=>g.areas.some(a=>zs.has(a))?`<option value="${k}">${esc(g.name)}</option>`:'').join('');
+    const S_=d.sources;
+    for(const k of WL_K){ const lb=el('wlCats').querySelector(`[data-c="${k}"]`).parentNode; if(!S_[k]||!S_[k].n){ lb.classList.add('off'); lb.title+='\n'+(S_[k]?S_[k].terms:''); } }
+    el('wlNote').innerHTML=`Lists as of ${esc(S_.s.date||'?')} (OFAC)${S_.u.n?`, ${esc(S_.u.date)} (IUU)`:''}: ships listed <b>today</b>, matched to ships heard in 2016–17, so a match does not mean the ship was listed then. `+
+      `Each match says how it was made (IMO, MMSI, name). ${S_.u.n?'':'IUU list not included yet. '}${S_.p.n?'':'Piracy reports not included yet (NGA service unavailable). '}<a href="key.html#watch" target="_blank" rel="noopener">How ships are flagged</a>`;
+    wlRun(); }).catch(e=>{ WL.loading=false; el('wlState').textContent='could not load'; console.warn(e); }); }
+function wlEntries(it,zset){   // the watchlist reasons of one item that count for the chosen zone and categories
+  const out=[];
+  if(WL.cats.s&&it.s){ const m=it.s.filter(x=>WL.weak||x.how!=='name'); if(m.length) out.push(['s',m]); }
+  if(WL.cats.u&&it.u){ const m=it.u.filter(x=>WL.weak||x.how!=='name'); if(m.length) out.push(['u',m]); }
+  if(WL.cats.p&&it.p) out.push(['p',it.p]);
+  if(WL.cats.d&&it.d){ const m=zset?it.d.filter(g=>g.z.some(z=>zset.has(z))):it.d; if(m.length) out.push(['d',m]); else if(!zset) out.push(['d',it.d]); }
+  return out; }
+function wlRun(){ if(!WL.d) return; const z=WL.zone, zset=z===''?null:new Set(EZ.d.groups[+z].areas);
+  el('watch').classList.toggle('picked',z!=='');
+  WL.hit=null; WL.rows=[]; const cnt={s:0,u:0,p:0,d:0};
+  if(zset){ const hit=new Uint8Array(NS);
+    for(const it of WL.d.items){
+      const zin=it.z.filter(q=>zset.has(q[0])), dz=(it.d||[]).some(g=>g.z.some(x=>zset.has(x)));
+      if(!zin.length && !dz) continue;
+      const en=wlEntries(it,zset).filter(([k])=>k!=='d'||dz||zin.length); if(!en.length) continue;
+      for(const [k] of en) cnt[k]++;
+      hit[it.i]=WL_K.indexOf(en[0][0])+1; WL.rows.push([it,en,zin]); }
+    WL.hit=hit;
+    WL.rows.sort((a,b)=>WL_K.indexOf(a[1][0][0])-WL_K.indexOf(b[1][0][0])||(a[2][0]?a[2][0][1]:1e12)-(b[2][0]?b[2][0][1]:1e12));
+    // show the chosen EEZ on the map
+    EZ.sel.fill(0); EZ.sel[+z]=1; ezGeo(); ezList(); if(!EZ.on) ezSet(true); baseDirty=true; }
+  for(const k of WL_K){ const n=el('wlCats').querySelector(`[data-n="${k}"]`); n.textContent=zset?(WL.cats[k]?cnt[k]:''):''; }
+  el('wlState').textContent=zset?(WL.rows.length?`${WL.rows.length} ship${WL.rows.length>1?'s':''} in or through it (ringed)`:'No listed ships in this EEZ for the ticked categories'):'Pick an EEZ to list the ships.';
+  const show=WL.rows.slice(0,400);
+  el('wlList').innerHTML=show.map(([it,en,zin],k)=>{ const s=SHIPS[it.i], nm=esc(s[1]||'MMSI '+s[0]);
+    const tags=en.map(([c,m])=>`<span class="tg" style="border-color:${WL_COL[WL_K.indexOf(c)]};color:${WL_COL[WL_K.indexOf(c)]}">${WL_NAME[c]}</span>`).join('');
+    const why=en.map(([c,m])=>c==='d'?`${m.length} dark gap${m.length>1?'s':''}, longest ${Math.round(Math.max(...m.map(g=>g.h))/24)} d`:
+      c==='p'?`${m[0].how==='named'?'named in':'near'} report ${esc(m[0].ref||'')} (${wlDay(m[0].t)})`:
+      `${WL_HOW[m[0].how]}${m[0].nm&&m[0].nm.toUpperCase()!==(s[1]||'').toUpperCase()?` · listed as ${esc(m[0].nm)}`:''}${m[0].prog?` · ${esc(m[0].prog.join(', '))}`:''}${m[0].by?` · ${esc(m[0].by)}`:''}`).join(' · ');
+    const w=zin.length?zin.map(q=>`${q[2]-q[1]>86400?'first '+wlDay(q[1])+', last '+wlDay(q[2]):wlDay(q[1])} · ${q[3]?q[3]+' fix'+(q[3]>1?'es':''):'crossed between fixes'}${q[5]?' · passed through':' · stayed'}`).join('; '):'only its dark gap touched this EEZ';
+    return `<div class="wr" data-k="${k}" title="Click to select the ship and jump to its first time here"><b>${nm}</b> <span class="m">MMSI ${s[0]}${s[5]&&s[5]!=='0'?' · IMO '+esc(s[5]):''}</span><br>${tags}<span class="m">${why}</span><br><span class="m">In EEZ: ${w}</span></div>`; }).join('')
+    +(WL.rows.length>show.length?`<div class="m" style="padding:3px 5px">… and ${WL.rows.length-show.length} more (untick a category to narrow the list)</div>`:'');
+  requestDraw(); }
+function wlInfo(i){ if(!WL.d||!WL.byI.has(i)) return ''; const it=WL.byI.get(i), r=[];
+  const sn=(SHIPS[i][1]||'').toUpperCase();
+  for(const x of it.s||[]) r.push(`Sanctioned (OFAC${x.prog?' '+esc(x.prog.join(', ')):''}): ${WL_HOW[x.how]}${x.nm&&x.nm.toUpperCase()!==sn?', listed as '+esc(x.nm):''}`);
+  for(const x of it.u||[]) r.push(`IUU list${x.by?' ('+esc(x.by)+')':''}: ${WL_HOW[x.how]}`);
+  for(const x of it.p||[]) r.push(`Piracy report ${esc(x.ref||'')} ${wlDay(x.t)}: ${WL_HOW[x.how]}`);
+  if(it.d) r.push(`Went dark ${it.d.length}×: ${it.d.slice(0,3).map(g=>wlDay(g.t0)+' → '+wlDay(g.t1)).join(', ')}${it.d.length>3?' …':''}`);
+  return `<div style="margin-top:4px;color:#ffb3c1"><span class="k">Watchlist</span> ${r.join('<br>')}<br><span class="k">Listed today; GLASS heard it in 2016–17.</span></div>`; }
+el('wlHead').onclick=()=>setWatch(el('watch').classList.contains('collapsed'));
+function setWatch(open){ if(open) rcSolo('watch'); el('watch').classList.toggle('collapsed',!open); el('wlArrow').textContent=open?'▾':'▸'; if(open) wlLoad(); }
+el('wlZone').onchange=e=>{ WL.zone=e.target.value; wlRun(); if(WL.zone!=='') ezFly(+WL.zone); };
+el('wlCats').addEventListener('change',e=>{ const c=e.target.dataset.c; if(c) WL.cats[c]=e.target.checked; else if(e.target.id==='wlWeak') WL.weak=e.target.checked; else if(e.target.id==='wlGrey') WL.grey=e.target.checked; wlRun(); });
+el('wlList').addEventListener('click',e=>{ const r=e.target.closest('.wr'); if(!r) return; const [it,en,zin]=WL.rows[+r.dataset.k];
+  el('wlList').querySelectorAll('.wr.on').forEach(n=>n.classList.remove('on')); r.classList.add('on');
+  let j=START[it.i], tt;   // first fix inside the zone, else the start of the dark gap that touched it
+  if(zin.length){ tt=zin[0][1]; } else { const g=(it.d||[])[0]; tt=g?g.t0:T[j]; }
+  let k=START[it.i]; while(k<START[it.i+1]-1 && T[k]<tt) k++;
+  startShips(); selectShip(it.i); flyTo(LON[k],LAT[k],Math.max(S.scale,4),tt); if(isPhone()) setMenu(false); });
+
 // ----- fly the view to a place (and optionally a time)
 let flyAnim=0;
 function flyTo(lon,lat,zoom,t){
@@ -1938,7 +2064,7 @@ function flyTo(lon,lat,zoom,t){
 // ----- insights panel
 var INS={d:null,loading:false,tab:'dark',open:false,mini:false,heat:null,mark:null,sort:'gap',dens:null,clash:null};
 function insLoad(){ if(INS.d||INS.loading) return; INS.loading=true; el('insBody').innerHTML='<div class="im">Loading findings…</div>';
-  jsLoad('data/insights.js?v=202612240000','INSIGHTS').then(d=>{ INS.d=d; delete window.INSIGHTS; INS.loading=false; insPrep(); insRender(); })
+  jsLoad('data/insights.js?v=202612240148','INSIGHTS').then(d=>{ INS.d=d; delete window.INSIGHTS; INS.loading=false; insPrep(); insRender(); })
     .catch(e=>{ INS.loading=false; el('insBody').innerHTML='<div class="im">Could not load the findings.</div>'; console.warn(e); }); }
 // heat cells are drawn as projected quads (4 corners each, hemisphere-culled): far cheaper than d3 clipping
 function cellPoly(la,lo,s){ const a=(la+s/2)*RAD,o=(lo+s/2)*RAD; return {c:[lo,la,s],x:Math.cos(a)*Math.cos(o),y:Math.cos(a)*Math.sin(o),z:Math.sin(a)}; }
