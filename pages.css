@@ -36,3 +36,7 @@ figure.photo figcaption{color:#9fb0cc;font-size:13px;line-height:1.4;margin-top:
 /* Key: small drawn samples of each symbol, line style and colour, next to its explanation */
 .kx{display:inline-block;height:26px;width:auto;vertical-align:middle;margin:-3px 7px 0 0;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)} li>.kx:first-child,p>.kx:first-child{margin-right:6px} h2 .kbar{vertical-align:middle;margin-right:8px}
 p.key{background:rgba(231,182,90,.12);border-left:3px solid #e7b65a;padding:7px 10px;border-radius:4px}
+
+/* site footer: licence and author */
+footer.sitefoot{max-width:820px;margin:0 auto;padding:14px 18px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:right}
+footer.sitefoot a{color:var(--muted)} footer.sitefoot a:hover{color:var(--accent)}

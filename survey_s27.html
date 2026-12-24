@@ -228,5 +228,6 @@ el('chtab').querySelector('tbody').innerHTML=CH.filter(c=>c.kind!='off'||c.n).ma
   `<tr class="click" data-i="${CH.indexOf(c)}"><td><span class="sw" style="border-color:var(${KIND[c.kind]});width:10px;height:10px"></span> ${c.name}</td><td>${c.fc.toFixed(4).replace(/0$/,'')}</td><td>${c.service}</td><td class="n">${c.duty}%</td><td class="n">${c.n}</td><td class="n">${c.short}</td></tr>`).join('');
 })();
 </script>
+<footer style="max-width:1100px;margin:0 auto;padding:14px 18px 28px;border-top:1px solid #24324d;color:#8a9ab8;font-size:13px;text-align:right"><a style="color:#8a9ab8" href="https://github.com/Im-the-Dude/maritime-awareness/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · © 2026 <a style="color:#8a9ab8" href="https://www.linkedin.com/in/davidnjarvis/" target="_blank" rel="noopener">David Jarvis</a></footer>
 </body>
 </html>
