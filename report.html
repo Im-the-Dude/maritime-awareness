@@ -68,7 +68,7 @@ ol.toc{list-style:none;padding-left:0} ol.toc li{margin:3px 0}
 <ul>
 <li>The surveys could not do this, because the payload stored only <strong>power spectra</strong>: one snapshot of signal strength across the band every 40 ms. It did not store <strong>IQ samples</strong>, the raw waveform of the signal.</li>
 <li>A key-up finishes within a single 40 ms snapshot, so its shape is lost. The only clue left is a rough frequency offset, accurate to one 2.5 kHz bin.</li>
-<li>A short IQ capture of about one second on one channel around each key-up would have been about 200 KB, and probably within the payload's storage and downlink limits (Section 9).</li>
+<li>A short IQ capture on one channel around each key-up would have been about 100 to 400 KB at the radio's native 32-bit sample format (a quarter second to one second), or about 24 KB if reduced to 8 bits on board, and probably within the payload's storage and downlink limits (Section 9).</li>
 </ul>
 </li>
 <li>
@@ -188,7 +188,7 @@ ol.toc{list-style:none;padding-left:0} ol.toc li{margin:3px 0}
 </ul>
 </li>
 <li>
-<p>Continuous raw waveform (IQ) recording at survey bandwidth would not have fitted. One megahertz of 16-bit IQ is about 4 MB per second, which would use up a day's budget in under 5 minutes. Short event clips (Section 9) were the realistic way to capture key-ups.</p>
+<p>Continuous raw waveform (IQ) recording at survey bandwidth would not have fitted. One megahertz of 16-bit IQ is about 4 MB per second, which would use up a day's budget in under 5 minutes. The radio's own IQ streams were also narrower, at most 192 kHz each (Section 9), and one full stream at its native 32-bit format is about 1.5 MB per second, a day's budget in about 11 minutes. Short event clips (Section 9) were the realistic way to capture key-ups.</p>
 </li>
 <li>Changes to survey settings could be made only during scheduled contacts inside TDRS coverage, so each change had to be planned ahead, and results arrived after a delay.</li>
 </ul>
@@ -708,10 +708,10 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 <p><strong>The lost opportunity, in MDA terms.</strong> GLASS was unusually well placed to try this. It had a wide view from low orbit, a flexible software-defined radio whose firmware could be reloaded from the ground, and months of operation over busy and quiet seas alike. Short raw-waveform clips of VHF key-ups and AIS bursts, captured alongside the decoded AIS, could have tested whether fingerprints from orbit can tell ships apart and link an emission to an AIS identity. That test is the step from cooperative tracking toward identifying dark and spoofing vessels. It was not run, and it remains open for a future payload.</p>
 <p>There is a second limit. Most recordings cover only the <strong>coast-station</strong> side of the marine duplex channels (161.5–162.5 MHz). Ships transmit 4.6 MHz lower on duplex channels. Only s30 covers the ship side, and at 8.125 kHz bins.</p>
 <h3>8.3 Why it was not possible with this data</h3>
-<p>The documents reviewed for this package describe the survey mode and the AIS decoder, but <strong>no IQ capture mode</strong>. In the material reviewed there is no sign that one was set up or tested. The likely constraints were storage and downlink (Section 9).</p>
+<p>The documents reviewed for this package describe the survey mode and the AIS decoder, but <strong>no IQ capture mode</strong>. In the material reviewed there is no sign that one was set up or tested. The radio itself could stream IQ (Section 9), so the likely constraints were the software needed to trigger and store captures (Section 10, lesson 5), together with storage and downlink (Section 9).</p>
 <hr />
 <h2 id="s9">9. Could IQ capture have fitted?</h2>
-<p>The receiver context below comes from the project documents and project discussion. Where marked, it has <strong>not been checked</strong> against the manufacturer's documentation or flight records.</p>
+<p>The receiver context below comes from the project documents, project discussion and FlexRadio's published documentation. The receiver and IQ output rows have been checked against FlexRadio's documentation (sources below the table). Items marked <span class="unc">unverified</span> have not been confirmed against flight records or other primary documents.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -723,8 +723,8 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 <tbody>
 <tr>
 <td>Receiver</td>
-<td>FlexRadio FLEX-6700R, run as 8 virtual receivers</td>
-<td>Named in the project documents</td>
+<td>FlexRadio FLEX-6700R, run as 8 virtual receivers. The datasheet gives up to 8 slice receivers, 2 spectral capture units, a 16-bit ADC sampling at 245.76 Msps, and wideband coverage of 135–165 MHz, which includes the marine VHF band</td>
+<td>Named in the project documents; specifications confirmed from the FlexRadio datasheet</td>
 </tr>
 <tr>
 <td>Firmware</td>
@@ -733,8 +733,8 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 </tr>
 <tr>
 <td>IQ output</td>
-<td>The FLEX-6000 family can stream raw IQ for a narrow slice of spectrum (on the order of 192 kHz)</td>
-<td><span class="unc">unverified</span>, not checked against FlexRadio documentation</td>
+<td>Up to 4 raw IQ streams of up to 192 kHz each. DAX IQ runs at 24, 48, 96 or 192 thousand samples per second, with usable bandwidth about 80–90% of the rate (about 150–170 kHz at the top rate). Samples are 32 bits per channel, sent in VITA-49 format over UDP/IP on Gigabit Ethernet. IQ capture was therefore a software-accessible capability of the radio</td>
+<td>~192 kHz limit <strong>confirmed</strong> from FlexRadio documentation. Whether the flight configuration enabled IQ streaming remains <span class="unc">unverified</span></td>
 </tr>
 <tr>
 <td>Storage</td>
@@ -748,45 +748,60 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 </tr>
 </tbody>
 </table></div>
-<p><strong>Size of an event capture (estimate).</strong> One 25 kHz channel needs a complex sample rate of about 48,000 samples per second.</p>
+<p>Sources for the receiver and IQ output rows:</p>
+<ul>
+<li>FlexRadio Systems, FLEX-6700R datasheet (<a href="https://rigpix.com/flexradio/flex6700r_datasheet.pdf">copy at rigpix.com</a>). It lists "8 digital audio streams plus 4 192kHz IQ streams" and "32-bit per channel streaming IQ in VITA-49 format over UDP/IP", along with the receiver figures above.</li>
+<li>FlexRadio community forum, <a href="https://community.flexradio.com/discussion/6633230/how-wide-a-bandwidth-can-i-send-via-dax">thread on DAX bandwidth</a>. FlexRadio's community manager gives DAX IQ rates of 24, 48, 96 or 192 ksps, with usable bandwidth of about 80–90% of the sampling rate.</li>
+</ul>
+<p>The datasheet's "32-bit per channel" is read here as 32 bits each for I and Q, or 8 bytes per complex sample. The forum post does not state the sample format.</p>
+<p><strong>Size of an event capture (estimate).</strong> One 25 kHz channel needs a complex sample rate of about 48,000 samples per second. That is one of the radio's native DAX IQ rates. The lowest rate, 24,000, gives only about 20 kHz of usable bandwidth, slightly less than a channel. At the radio's 32-bit format each complex sample takes 8 bytes. The payload could have reduced clips to 16 or 8 bits before storing them, though no such step is documented.</p>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Capture</th>
+<th>Capture, at 48,000 samples per second</th>
 <th style="text-align: right;">Size</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 s at 16-bit I and Q (4 bytes per sample)</td>
+<td>1 s at the radio's native 32-bit I and Q (8 bytes per sample)</td>
+<td style="text-align: right;">about 384 KB</td>
+</tr>
+<tr>
+<td>1 s reduced to 16-bit I and Q (4 bytes per sample)</td>
 <td style="text-align: right;">about 192 KB</td>
 </tr>
 <tr>
-<td>1 s at 8-bit I and Q</td>
+<td>1 s reduced to 8-bit I and Q</td>
 <td style="text-align: right;">about 96 KB</td>
 </tr>
 <tr>
-<td>250 ms window around the onset, enough for the transient, at 8 bits</td>
+<td>250 ms window around the onset, enough for the transient, at native 32 bits</td>
+<td style="text-align: right;">about 96 KB</td>
+</tr>
+<tr>
+<td>The same 250 ms window reduced to 8 bits</td>
 <td style="text-align: right;">about 24 KB</td>
 </tr>
 </tbody>
 </table></div>
 <p><strong>Comparison with what was recorded.</strong></p>
 <ul>
-<li>A 15-minute power-spectrum survey is about 18.6 MB. One 1-second, 16-bit IQ clip costs about the same as 9 seconds of survey.</li>
+<li>A 15-minute power-spectrum survey is about 18.6 MB. One 1-second IQ clip at the native 32-bit format costs about the same as 19 seconds of survey, or about 9 seconds if reduced to 16 bits.</li>
 <li>
 <p>Capturing <strong>every</strong> transmission in the busiest recording (s18, 1,270 transmissions) would have needed:</p>
 <ul>
-<li>about 240 MB with 1 s at 16 bits;</li>
-<li>about 30 MB with 250 ms at 8 bits.</li>
+<li>about 490 MB with 1 s at native 32 bits;</li>
+<li>about 120 MB with 250 ms at native 32 bits;</li>
+<li>about 30 MB with 250 ms reduced to 8 bits.</li>
 </ul>
 </li>
 <li>
-<p>Against a planned downlink of about 1 GB per day, 240 MB is about a quarter of a day's budget and 30 MB about 3%. Both are well within an 8-day buffer.</p>
+<p>Against a planned downlink of about 1 GB per day, 490 MB is about half a day's budget, 120 MB about an eighth and 30 MB about 3%. All would fit within an 8-day buffer.</p>
 </li>
 <li>A few dozen selected key-ups per pass, on chosen channels, would be a few megabytes.</li>
 </ul>
-<p>On these figures, short event-triggered IQ captures look <strong>feasible within the storage and downlink budget</strong>, as long as they are limited to selected events rather than every transmission. The deciding questions were probably software: whether the radio's IQ stream could be triggered, buffered and saved by the payload computer. That remains <span class="unc">unverified</span>.</p>
+<p>On these figures, short event-triggered IQ captures look <strong>feasible within the storage and downlink budget</strong>, as long as they are limited to selected events rather than every transmission. The deciding questions were probably software. The radio could stream IQ (confirmed above), but whether the payload computer could trigger, buffer and save that stream, and whether the flight configuration enabled it, remain <span class="unc">unverified</span>.</p>
 <hr />
 <h2 id="s10">10. Lessons learned</h2>
 <ol>
@@ -803,11 +818,11 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 <li><strong>a watchlist uplinked from the ground</strong> of IDs or areas of interest, for example listed vessels or an EEZ where illegal fishing is suspected;</li>
 <li><strong>a small random baseline sample</strong> of ordinary traffic, so fingerprints of normal ships are collected too.</li>
 </ul>
-<p>At about 24 KB for a 250 ms, 8-bit clip, a thousand triggers a day would use roughly 24 MB, a few percent of the downlink. The limits were real:</p>
+<p>At about 24 KB for a 250 ms clip reduced to 8 bits, a thousand triggers a day would use roughly 24 MB, a few percent of the downlink. Kept at the radio's native 32-bit format, the same clips would use about 96 MB, about a tenth. The limits were real:</p>
 <ul>
 <li>new flight code has to be tested on the ground and certified before upload, which takes time and money;</li>
 <li>the planned downlink of about 1 GB per day was shared with AIS, so triggers would need careful tuning;</li>
-<li>whether the FLEX-6700R's IQ stream could be triggered and buffered by the payload computer remains <span class="unc">unverified</span> (Section 9).</li>
+<li>the FLEX-6700R could stream IQ, up to 192 kHz per stream (confirmed from FlexRadio's documentation, Section 9), but whether the payload computer could trigger and buffer that stream, and whether the flight configuration enabled it, remain <span class="unc">unverified</span>.</li>
 </ul>
 <p>This kind of work is much cheaper today. Software-defined radio tools, open-source signal-processing libraries and machine-learning methods for emitter identification are now widely available, which strengthens the case for trying it on a future payload.</p>
 </li>
@@ -838,7 +853,7 @@ These recordings are a useful quiet baseline for the receiver's own spurious sig
 <li><strong>Calibration passes.</strong> Schedule regular open-ocean surveys to map receiver spurs, such as the 161.9745 MHz tone, and to check for intermodulation in wide-band modes.</li>
 <li><strong>Ground test first.</strong> Before flight, test the capture-and-fingerprint chain with several radios of the same model in the laboratory. This shows whether 8-bit, 48,000-sample clips keep enough detail.</li>
 <li><strong>Check the open items.</strong> Confirm the unverified points in Section 9 against the manufacturer's and the payload's own documents:<ul>
-<li>the radio's IQ streaming limits;</li>
+<li>whether the flight configuration enabled the radio's IQ streams, and whether the payload computer could trigger and buffer them;</li>
 <li>reloading firmware on orbit;</li>
 <li>buffer size;</li>
 <li>downlink volume actually used in flight.</li>
